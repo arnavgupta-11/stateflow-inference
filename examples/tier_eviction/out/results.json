@@ -1,0 +1,398 @@
+{
+  "stateflow_version": "0.1.0",
+  "name": "multi_turn",
+  "preset": "",
+  "seed": 42,
+  "policy": {
+    "scheduler": "adaptive",
+    "eviction": "lru",
+    "cache_enabled": true,
+    "peer_pull": true,
+    "transfer_cost_bias": 1,
+    "tiers": ["hbm", "host", "disk"],
+    "workers": 4,
+    "block_tokens": 64,
+    "block_bytes": 8388608,
+    "model_digest": "d4d085ae85fc4ec9b54a800ab648c572"
+  },
+  "workload": {
+    "pattern": "multi_turn",
+    "request_count": 1500,
+    "rate_rps": 4,
+    "turns": 6,
+    "think_time_s": 8,
+    "num_prefixes": 4,
+    "prefix_tokens": 1024,
+    "suffix_tokens_min": 32,
+    "suffix_tokens_max": 256,
+    "output_tokens_min": 64,
+    "output_tokens_max": 384,
+    "requests": 1500
+  },
+  "modeled": {
+    "note": "Simulated-time results derived from configured cost models; not hardware measurements.",
+    "completed": 1500,
+    "rejected": 0,
+    "makespan_s": 155.207305,
+    "throughput_rps": 9.664493562,
+    "ttft_ms": {
+      "count": 1500,
+      "mean": 107.4972907,
+      "p50": 94.437,
+      "p90": 217.226,
+      "p95": 256.396,
+      "p99": 324.385,
+      "min": 2.214,
+      "max": 400.256
+    },
+    "e2e_ms": {
+      "count": 1500,
+      "mean": 152.6694053,
+      "p50": 137.898,
+      "p90": 262.987,
+      "p95": 299.681,
+      "p99": 363.072,
+      "min": 16.235,
+      "max": 472.662
+    },
+    "queue_ms": {
+      "count": 1500,
+      "mean": 18.90770133,
+      "p50": 0,
+      "p90": 74.627,
+      "p95": 103.987,
+      "p99": 164.321,
+      "min": 0,
+      "max": 318.792
+    },
+    "retrieval_ms": {
+      "count": 1500,
+      "mean": 53.03228501,
+      "p50": 43.23017771,
+      "p90": 108.8486127,
+      "p95": 108.8486127,
+      "p99": 192.9877306,
+      "min": 0,
+      "max": 195.5183889
+    },
+    "ttft_ms_by_priority": {
+      "interactive": {
+        "count": 1500,
+        "mean": 107.4972907,
+        "p50": 94.437,
+        "p90": 217.226,
+        "p95": 256.396,
+        "p99": 324.385,
+        "min": 2.214,
+        "max": 400.256
+      }
+    },
+    "deadline_attainment": 1,
+    "prefill_tokens_total": 3130047,
+    "prefill_tokens_avoided": 2260224,
+    "prefill_compute_s": 52.86914411,
+    "prefill_compute_avoided_s": 136.3692683,
+    "retrieval_time_s": 79.54842751,
+    "scheduling": {
+      "workers": [
+        {
+          "worker": "worker-1",
+          "role": "unified",
+          "served": 407,
+          "utilization": 0.3440374923,
+          "alive_at_end": true
+        },
+        {
+          "worker": "worker-2",
+          "role": "unified",
+          "served": 400,
+          "utilization": 0.3253980797,
+          "alive_at_end": true
+        },
+        {
+          "worker": "worker-3",
+          "role": "unified",
+          "served": 369,
+          "utilization": 0.3189905205,
+          "alive_at_end": true
+        },
+        {
+          "worker": "worker-4",
+          "role": "unified",
+          "served": 324,
+          "utilization": 0.3043130348,
+          "alive_at_end": true
+        }
+      ],
+      "utilization_mean": 0.3231847818,
+      "utilization_max": 0.3440374923,
+      "load_cv": 0.08729006562,
+      "load_jain_index": 0.992438063,
+      "strategy_planned": {
+        "local_reuse": 950,
+        "peer_pull": 544,
+        "recompute": 6
+      },
+      "strategy_executed": {
+        "local_reuse": 1156,
+        "peer_pull": 332,
+        "recompute": 12
+      }
+    },
+    "transfer": {
+      "restore_bytes": 438086664192,
+      "p2p_bytes": 55230595072,
+      "kv_handoff_bytes": 0,
+      "transfer_bytes_per_request": 328878172.8,
+      "p2p_failures": 0
+    }
+  },
+  "cache": {
+    "enabled": true,
+    "request_prefix_hit_rate": 0.992,
+    "token_hit_rate": 0.7221054508,
+    "block_hit_rate": 0.733473177,
+    "reused_tokens_local": 2075968,
+    "reused_tokens_peer": 184256,
+    "inserts": 16335,
+    "insert_failures": 0,
+    "insert_skipped": 0,
+    "promotions": 21454,
+    "demotions": 56547,
+    "evictions": 0,
+    "expirations": 0,
+    "bytes_promoted": 179969196032,
+    "bytes_demoted": 474350616576,
+    "transfer_failures": 0,
+    "checksum_failures": 0,
+    "stale_index_requests": 0,
+    "fallback_requests": 584,
+    "tiers": [
+      {
+        "tier": "hbm",
+        "capacity_bytes": 1073741824,
+        "used_bytes": 1073741824,
+        "utilization": 1,
+        "blocks": 128
+      },
+      {
+        "tier": "host",
+        "capacity_bytes": 4294967296,
+        "used_bytes": 4294967296,
+        "utilization": 1,
+        "blocks": 512
+      },
+      {
+        "tier": "disk",
+        "capacity_bytes": 274877906944,
+        "used_bytes": 131659202560,
+        "utilization": 0.4789733887,
+        "blocks": 15695
+      }
+    ],
+    "memory_bytes_per_cached_token": 131072
+  },
+  "index": {
+    "events_published": 266677,
+    "events_dropped": 0,
+    "events_applied": 266677,
+    "stale_events_dropped": 0,
+    "dead_worker_events_dropped": 0,
+    "generation_resyncs": 0,
+    "reconciliations": 0,
+    "reconcile_added": 0,
+    "reconcile_removed": 0,
+    "reconcile_changed": 0,
+    "indexed_blocks": 8564,
+    "final_divergence": 0
+  },
+  "faults": {
+    "worker_failures": 0,
+    "redispatched_requests": 0,
+    "p2p_failures": 0
+  },
+  "measured": {
+    "note": "Real wall-clock and byte counts observed while running the simulation on this machine.",
+    "wall_time_s": 9.686464884,
+    "scheduler_decision_us": {
+      "count": 1500,
+      "mean": 4.865105333,
+      "p50": 4.471,
+      "p90": 6.221,
+      "p95": 6.815,
+      "p99": 20.835,
+      "min": 0.348,
+      "max": 208.901
+    },
+    "index_query_us": {
+      "count": 1500,
+      "mean": 25.59237133,
+      "p50": 21.207,
+      "p90": 35.245,
+      "p95": 40.571,
+      "p99": 59.76,
+      "min": 0.115,
+      "max": 4169.226
+    },
+    "tier_io_wall_ms": 6609.952511,
+    "tier_io": [
+      {
+        "worker": "worker-1",
+        "tier": "hbm",
+        "kind": "simulated",
+        "modeled_tier": true,
+        "puts": 8726,
+        "gets": 17475,
+        "put_failures": 0,
+        "materialized_bytes_written": 35741696,
+        "materialized_bytes_read": 71577600,
+        "wall_put_ms": 4.048112,
+        "wall_get_ms": 9.469186
+      },
+      {
+        "worker": "worker-1",
+        "tier": "host",
+        "kind": "memory",
+        "modeled_tier": false,
+        "puts": 10271,
+        "gets": 20689,
+        "put_failures": 0,
+        "materialized_bytes_written": 42070016,
+        "materialized_bytes_read": 84742144,
+        "wall_put_ms": 7.860216,
+        "wall_get_ms": 18.605783
+      },
+      {
+        "worker": "worker-1",
+        "tier": "disk",
+        "kind": "filesystem",
+        "modeled_tier": false,
+        "puts": 6414,
+        "gets": 10071,
+        "put_failures": 0,
+        "materialized_bytes_written": 26271744,
+        "materialized_bytes_read": 41250816,
+        "wall_put_ms": 1560.242058,
+        "wall_get_ms": 71.397719
+      },
+      {
+        "worker": "worker-2",
+        "tier": "hbm",
+        "kind": "simulated",
+        "modeled_tier": true,
+        "puts": 8185,
+        "gets": 16440,
+        "put_failures": 0,
+        "materialized_bytes_written": 33525760,
+        "materialized_bytes_read": 67338240,
+        "wall_put_ms": 4.09644,
+        "wall_get_ms": 21.748801
+      },
+      {
+        "worker": "worker-2",
+        "tier": "host",
+        "kind": "memory",
+        "modeled_tier": false,
+        "puts": 9493,
+        "gets": 19177,
+        "put_failures": 0,
+        "materialized_bytes_written": 38883328,
+        "materialized_bytes_read": 78548992,
+        "wall_put_ms": 7.478503,
+        "wall_get_ms": 13.389333
+      },
+      {
+        "worker": "worker-2",
+        "tier": "disk",
+        "kind": "filesystem",
+        "modeled_tier": false,
+        "puts": 6086,
+        "gets": 9863,
+        "put_failures": 0,
+        "materialized_bytes_written": 24928256,
+        "materialized_bytes_read": 40398848,
+        "wall_put_ms": 1540.957634,
+        "wall_get_ms": 71.292726
+      },
+      {
+        "worker": "worker-3",
+        "tier": "hbm",
+        "kind": "simulated",
+        "modeled_tier": true,
+        "puts": 7971,
+        "gets": 15940,
+        "put_failures": 0,
+        "materialized_bytes_written": 32649216,
+        "materialized_bytes_read": 65290240,
+        "wall_put_ms": 3.59213,
+        "wall_get_ms": 9.167211
+      },
+      {
+        "worker": "worker-3",
+        "tier": "host",
+        "kind": "memory",
+        "modeled_tier": false,
+        "puts": 9250,
+        "gets": 18492,
+        "put_failures": 0,
+        "materialized_bytes_written": 37888000,
+        "materialized_bytes_read": 75743232,
+        "wall_put_ms": 7.121479,
+        "wall_get_ms": 12.617897
+      },
+      {
+        "worker": "worker-3",
+        "tier": "disk",
+        "kind": "filesystem",
+        "modeled_tier": false,
+        "puts": 6108,
+        "gets": 9692,
+        "put_failures": 0,
+        "materialized_bytes_written": 25018368,
+        "materialized_bytes_read": 39698432,
+        "wall_put_ms": 1524.546874,
+        "wall_get_ms": 75.535456
+      },
+      {
+        "worker": "worker-4",
+        "tier": "hbm",
+        "kind": "simulated",
+        "modeled_tier": true,
+        "puts": 7378,
+        "gets": 14724,
+        "put_failures": 0,
+        "materialized_bytes_written": 30220288,
+        "materialized_bytes_read": 60309504,
+        "wall_put_ms": 3.704225,
+        "wall_get_ms": 8.741563
+      },
+      {
+        "worker": "worker-4",
+        "tier": "host",
+        "kind": "memory",
+        "modeled_tier": false,
+        "puts": 8647,
+        "gets": 17372,
+        "put_failures": 0,
+        "materialized_bytes_written": 35418112,
+        "materialized_bytes_read": 71155712,
+        "wall_put_ms": 6.810569,
+        "wall_get_ms": 16.114048
+      },
+      {
+        "worker": "worker-4",
+        "tier": "disk",
+        "kind": "filesystem",
+        "modeled_tier": false,
+        "puts": 5807,
+        "gets": 8986,
+        "put_failures": 0,
+        "materialized_bytes_written": 23785472,
+        "materialized_bytes_read": 36806656,
+        "wall_put_ms": 1541.613623,
+        "wall_get_ms": 69.800925
+      }
+    ],
+    "peak_rss_mb": 19.69921875
+  }
+}

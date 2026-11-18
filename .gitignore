@@ -1,0 +1,24 @@
+# Build trees
+/build*/
+/out/
+compile_commands.json
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+.venv/
+
+# Simulation artifacts (disk tier payloads, scratch results)
+stateflow_data/
+benchmarks/results/raw/
+*.kv
+*.kv.tmp
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

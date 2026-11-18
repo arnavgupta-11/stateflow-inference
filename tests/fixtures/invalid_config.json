@@ -1,0 +1,8 @@
+{
+  "name": "deliberately-invalid",
+  "model": {"kv_dtype": "fp5", "block_tokens": 0},
+  "workers": [{"id": "a"}, {"id": "a", "role": "wizard"}],
+  "memory_tiers": [{"id": "hbm", "type": "simulated", "capacity_bytes": 0}],
+  "scheduler": {"policy": "psychic"},
+  "faults": {"event_drop_probability": 1.5}
+}

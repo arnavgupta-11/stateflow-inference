@@ -1,0 +1,104 @@
+{
+  "name": "cache_thrashing",
+  "seed": 42,
+  "model": {
+    "model_id": "synthetic-transformer-8b",
+    "revision": "v1",
+    "tokenizer_id": "synthetic-tokenizer-v1",
+    "chat_template": "chatml-v1",
+    "num_layers": 32,
+    "num_attention_heads": 32,
+    "num_kv_heads": 8,
+    "head_dim": 128,
+    "kv_dtype": "fp16",
+    "kv_layout": "paged_nhd",
+    "block_tokens": 64
+  },
+  "cost_model": {
+    "prefill_us_per_token": 60.0,
+    "prefill_attn_us_per_token2": 0.0004,
+    "decode_us_per_token": 200.0,
+    "decode_attn_us_per_ctx_token": 0.0005,
+    "cache_integration_us_per_block": 4.0,
+    "scheduling_overhead_us": 15.0
+  },
+  "workers": [
+    {
+      "id": "worker-1",
+      "role": "unified",
+      "queue_capacity": 64
+    },
+    {
+      "id": "worker-2",
+      "role": "unified",
+      "queue_capacity": 64
+    },
+    {
+      "id": "worker-3",
+      "role": "unified",
+      "queue_capacity": 64
+    },
+    {
+      "id": "worker-4",
+      "role": "unified",
+      "queue_capacity": 64
+    }
+  ],
+  "memory_tiers": [
+    {
+      "id": "hbm",
+      "type": "simulated",
+      "capacity_bytes": 1073741824,
+      "latency_us": 1.0,
+      "bandwidth_bytes_per_second": 1000000000000.0
+    },
+    {
+      "id": "host",
+      "type": "memory",
+      "capacity_bytes": 2147483648,
+      "latency_us": 10.0,
+      "bandwidth_bytes_per_second": 25000000000.0
+    },
+    {
+      "id": "disk",
+      "type": "filesystem",
+      "capacity_bytes": 4294967296,
+      "latency_us": 80.0,
+      "bandwidth_bytes_per_second": 3000000000.0
+    }
+  ],
+  "network": {
+    "p2p_enabled": true,
+    "latency_us": 25.0,
+    "bandwidth_bytes_per_second": 12500000000.0
+  },
+  "scheduler": {
+    "policy": "adaptive",
+    "consider_prefix_match": true,
+    "consider_queue_delay": true,
+    "consider_transfer_cost": true,
+    "allow_peer_pull": true,
+    "load_penalty_tokens": 512,
+    "affinity_max_queue": 16,
+    "transfer_cost_bias": 1.0,
+    "priority_aging_us": 2000000
+  },
+  "eviction": {
+    "policy": "lru"
+  },
+  "cache": {
+    "enabled": true,
+    "cache_responses": true,
+    "verify_checksums": true,
+    "materialize_bytes": 4096
+  },
+  "workload": {
+    "pattern": "thrashing",
+    "request_count": 4000,
+    "rate_rps": 12,
+    "num_prefixes": 600,
+    "prefix_tokens": 1024,
+    "suffix_tokens_min": 32,
+    "suffix_tokens_max": 128
+  }
+}
