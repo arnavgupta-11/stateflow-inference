@@ -1,0 +1,21 @@
+name: Feature or experiment request
+description: Propose a feature, policy, workload or research question
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or question
+      description: What inference-state problem should StateFlow investigate or solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Policy, metric, workload pattern or interface you have in mind.
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: How would we evaluate it?
+      description: Workloads, baselines and metrics that would show whether it helps (negative results are welcome).

@@ -1,0 +1,58 @@
+{
+  "name": "shared_prefix_agent_workload",
+  "seed": 42,
+  "model": {
+    "model_id": "synthetic-transformer",
+    "revision": "v1",
+    "tokenizer_id": "synthetic-tokenizer-v1",
+    "kv_dtype": "fp16",
+    "block_tokens": 64
+  },
+  "workers": [
+    {
+      "id": "worker-1",
+      "role": "unified",
+      "queue_capacity": 32
+    },
+    {
+      "id": "worker-2",
+      "role": "unified",
+      "queue_capacity": 32
+    },
+    {
+      "id": "worker-3",
+      "role": "unified",
+      "queue_capacity": 32
+    }
+  ],
+  "memory_tiers": [
+    {
+      "id": "hbm",
+      "type": "simulated",
+      "capacity_bytes": 1073741824,
+      "latency_us": 5,
+      "bandwidth_bytes_per_second": 100000000000
+    },
+    {
+      "id": "host",
+      "type": "memory",
+      "capacity_bytes": 4294967296
+    },
+    {
+      "id": "disk",
+      "type": "filesystem",
+      "capacity_bytes": 10737418240
+    }
+  ],
+  "scheduler": {
+    "policy": "adaptive",
+    "consider_prefix_match": true,
+    "consider_queue_delay": true,
+    "consider_transfer_cost": true
+  },
+  "workload": {
+    "request_count": 10000,
+    "pattern": "shared_prefix",
+    "arrival_distribution": "bursty"
+  }
+}

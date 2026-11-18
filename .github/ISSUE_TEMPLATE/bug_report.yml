@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in StateFlow behaves incorrectly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the output you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration and trace
+      description: Attach or paste the config JSON (and trace, if any). Remove anything sensitive; StateFlow traces can be synthetic.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Version and platform
+      placeholder: "stateflow 0.1.0, macOS 14 / Apple clang 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component
+      options: [cache manager / tiers, prefix index / events, scheduler, simulator / metrics, CLI, Python tooling, docs]
