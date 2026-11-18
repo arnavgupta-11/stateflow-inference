@@ -5,8 +5,8 @@
 An experimental C++ inference-systems framework for tiered KV-cache management,
 prefix-aware routing, state transfer, and adaptive LLM request scheduling.
 
-[![CI](https://github.com/OWNER/stateflow-inference/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
-[![Sanitizers](https://github.com/OWNER/stateflow-inference/actions/workflows/sanitizer.yml/badge.svg)](.github/workflows/sanitizer.yml)
+[![CI](https://github.com/arnavgupta-11/stateflow-inference/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![Sanitizers](https://github.com/arnavgupta-11/stateflow-inference/actions/workflows/sanitizer.yml/badge.svg)](.github/workflows/sanitizer.yml)
 License: Apache-2.0 · C++20 · Python 3.9+ · macOS and Linux
 
 > **Simulated vs measured.** StateFlow v0.1 runs on a CPU. Accelerator memory,
@@ -154,7 +154,7 @@ brew install cmake ninja
 # Ubuntu / Debian
 sudo apt-get install -y cmake ninja-build g++ libsqlite3-dev python3-matplotlib
 
-git clone https://github.com/OWNER/stateflow-inference.git
+git clone https://github.com/arnavgupta-11/stateflow-inference.git
 cd stateflow-inference
 python3 -m pip install -e "python[test]"   # Python tooling (optional)
 ```
