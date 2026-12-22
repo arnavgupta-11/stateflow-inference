@@ -66,7 +66,7 @@ std::vector<std::string> ModelFingerprint::validate() const {
     if (num_kv_heads == 0) errs.emplace_back("model.num_kv_heads must be > 0");
     if (head_dim == 0) errs.emplace_back("model.head_dim must be > 0");
     if (num_attention_heads < num_kv_heads) errs.emplace_back("model.num_attention_heads must be >= num_kv_heads");
-    if (num_attention_heads % num_kv_heads != 0)
+    if (num_kv_heads != 0 && num_attention_heads % num_kv_heads != 0)
         errs.emplace_back("model.num_attention_heads must be a multiple of num_kv_heads");
     return errs;
 }
