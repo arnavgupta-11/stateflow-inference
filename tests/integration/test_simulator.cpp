@@ -247,4 +247,10 @@ TEST(Simulator, RequestsLongerThanTheModelContextAreRejectedUpFront) {
         EXPECT_NE(std::string(e.what()).find("request 7"), std::string::npos) << e.what();
         EXPECT_NE(std::string(e.what()).find("max_context"), std::string::npos) << e.what();
     }
+    // A prompt that fits alone but not together with its output is rejected too.
+    r.prompt = {Segment{1, cfg.model.max_context - 10, {}}};
+    r.output_tokens = 11;
+    EXPECT_THROW(Simulator(cfg, {r}), std::invalid_argument);
+    r.output_tokens = 10;
+    EXPECT_NO_THROW(Simulator(cfg, {r}));
 }

@@ -233,12 +233,12 @@ struct Simulator::Impl {
         // model's context window cannot be served, and an absurd one would make
         // the run hash billions of tokens.
         for (const auto& req : requests) {
-            const uint64_t total = req.prompt_tokens() + req.response_tokens();
-            if (total > cfg.model.max_context || req.output_tokens > cfg.model.max_context)
-                throw std::invalid_argument("request " + std::to_string(req.id.value) + " needs " +
-                                            std::to_string(std::max<uint64_t>(total, req.output_tokens)) +
-                                            " tokens of context, more than model.max_context (" +
-                                            std::to_string(cfg.model.max_context) + ")");
+            // Generation extends the context, so the prompt plus every output token must fit.
+            const uint64_t total = req.prompt_tokens() + std::max<uint64_t>(req.response_tokens(), req.output_tokens);
+            if (total > cfg.model.max_context)
+                throw std::invalid_argument(
+                    "request " + std::to_string(req.id.value) + " needs " + std::to_string(total) +
+                    " tokens of context, more than model.max_context (" + std::to_string(cfg.model.max_context) + ")");
         }
     }
 
