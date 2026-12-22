@@ -214,6 +214,17 @@ struct Simulator::Impl {
             workers.push_back(std::move(w));
         }
         reqs.resize(requests.size());
+        // Reject impossible requests before simulating: a prompt longer than the
+        // model's context window cannot be served, and an absurd one would make
+        // the run hash billions of tokens.
+        for (const auto& req : requests) {
+            const uint64_t total = req.prompt_tokens() + req.response_tokens();
+            if (total > cfg.model.max_context || req.output_tokens > cfg.model.max_context)
+                throw std::invalid_argument("request " + std::to_string(req.id.value) + " needs " +
+                                            std::to_string(std::max<uint64_t>(total, req.output_tokens)) +
+                                            " tokens of context, more than model.max_context (" +
+                                            std::to_string(cfg.model.max_context) + ")");
+        }
     }
 
     ~Impl() {
