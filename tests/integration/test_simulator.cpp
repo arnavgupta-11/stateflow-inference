@@ -229,3 +229,19 @@ TEST(Simulator, ReplayOfWrittenTraceMatchesGeneration) {
     auto b = run(v);
     EXPECT_EQ(a.results.find("modeled")->find("ttft_ms")->dump(), b.results.find("modeled")->find("ttft_ms")->dump());
 }
+
+TEST(Simulator, RequestsLongerThanTheModelContextAreRejectedUpFront) {
+    TempDir d;
+    auto cfg = SimulationConfig::from_json(cfg_json(d.path.string()));
+    Request r;
+    r.id = RequestId(7);
+    r.prompt = {Segment{1, cfg.model.max_context + 1, {}}};
+    r.output_tokens = 4;
+    try {
+        Simulator sim(cfg, {r});
+        ADD_FAILURE() << "expected the oversized request to be rejected";
+    } catch (const std::invalid_argument& e) {
+        EXPECT_NE(std::string(e.what()).find("request 7"), std::string::npos) << e.what();
+        EXPECT_NE(std::string(e.what()).find("max_context"), std::string::npos) << e.what();
+    }
+}
