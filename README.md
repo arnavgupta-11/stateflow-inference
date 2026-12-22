@@ -7,7 +7,7 @@ prefix-aware routing, state transfer, and adaptive LLM request scheduling.
 
 [![CI](https://github.com/arnavgupta-11/stateflow-inference/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![Sanitizers](https://github.com/arnavgupta-11/stateflow-inference/actions/workflows/sanitizer.yml/badge.svg)](.github/workflows/sanitizer.yml)
-License: Apache-2.0 · C++20 · Python 3.9+ · macOS and Linux
+License: Apache-2.0 · C++20 · Python 3.10+ · macOS and Linux
 
 > **Simulated vs measured.** StateFlow v0.1 runs on a CPU. Accelerator memory,
 > compute, the network and remote storage are **modeled** with configurable
@@ -145,7 +145,7 @@ control, and prefill/decode disaggregation with modeled KV hand-off. See
 ## 7. Installation
 
 Requirements: a C++20 compiler (Clang 15+/Apple Clang 15+ or GCC 12+), CMake
-3.25+, Ninja (recommended), Python 3.9+ with matplotlib for the tooling.
+3.25+, Ninja (recommended), Python 3.10+ with matplotlib for the tooling.
 SQLite 3 is optional (event journal; JSON lines otherwise).
 
 ```bash

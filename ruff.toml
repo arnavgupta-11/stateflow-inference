@@ -1,0 +1,9 @@
+# Lint and format rules for all Python in the repository (python/, scripts/, benchmarks/).
+target-version = "py310"
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[lint.isort]
+known-first-party = ["stateflow"]
