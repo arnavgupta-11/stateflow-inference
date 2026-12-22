@@ -1,7 +1,7 @@
 """Command-line entry points for the Python tooling.
 
-    python -m stateflow.cli generate --pattern agent --requests 2000 --out agent.jsonl
-    python -m stateflow.cli analyze results/comparison.json --out-dir report/
+python -m stateflow.cli generate --pattern agent --requests 2000 --out agent.jsonl
+python -m stateflow.cli analyze results/comparison.json --out-dir report/
 """
 
 from __future__ import annotations
@@ -47,7 +47,9 @@ def cmd_analyze(a: argparse.Namespace) -> int:
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     rows = analysis.summary_table(runs)
-    md = f"# Analysis of {a.results}\n\nAll latency figures are modeled (simulated time).\n\n" + analysis.to_markdown(rows)
+    md = f"# Analysis of {a.results}\n\nAll latency figures are modeled (simulated time).\n\n" + analysis.to_markdown(
+        rows
+    )
     (out / "summary.md").write_text(md, encoding="utf-8")
     analysis.plot_latency_bars(runs, out / "ttft.png", "Time to first token by policy")
     analysis.plot_latency_bars(runs, out / "e2e.png", "End-to-end latency by policy", metric="e2e_ms")

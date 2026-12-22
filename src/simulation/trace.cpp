@@ -2,8 +2,13 @@
 #include "stateflow/trace.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <exception>
 #include <fstream>
+#include <ios>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace stateflow {
 
@@ -23,7 +28,8 @@ std::vector<Request> read_trace(const std::string& path) {
             throw std::runtime_error(path + ":" + std::to_string(lineno) + ": " + e.what());
         }
     }
-    std::stable_sort(out.begin(), out.end(), [](const Request& a, const Request& b) { return a.arrival_us < b.arrival_us; });
+    std::stable_sort(out.begin(), out.end(),
+                     [](const Request& a, const Request& b) { return a.arrival_us < b.arrival_us; });
     return out;
 }
 

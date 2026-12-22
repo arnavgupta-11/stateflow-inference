@@ -7,6 +7,7 @@
 
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <cstdint>
 #include <deque>
 #include <functional>
@@ -15,6 +16,7 @@
 #include <optional>
 #include <thread>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "stateflow/cache_manager.hpp"
@@ -25,7 +27,7 @@ struct TransferTask {
     CacheManager* cache = nullptr;
     BlockHash hash{};
     TierId to = TierId::HBM;
-    int priority = 1;          ///< lower = more urgent (0 = request on critical path)
+    int priority = 1;  ///< lower = more urgent (0 = request on critical path)
     SimTimeUs now = 0;
 };
 

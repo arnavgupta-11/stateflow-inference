@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/model_fingerprint.hpp"
 
+#include <cstdint>
 #include <cstring>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include "stateflow/hash.hpp"
 
@@ -60,7 +66,7 @@ std::vector<std::string> ModelFingerprint::validate() const {
     if (num_kv_heads == 0) errs.emplace_back("model.num_kv_heads must be > 0");
     if (head_dim == 0) errs.emplace_back("model.head_dim must be > 0");
     if (num_attention_heads < num_kv_heads) errs.emplace_back("model.num_attention_heads must be >= num_kv_heads");
-    if (num_attention_heads % num_kv_heads != 0)
+    if (num_kv_heads != 0 && num_attention_heads % num_kv_heads != 0)
         errs.emplace_back("model.num_attention_heads must be a multiple of num_kv_heads");
     return errs;
 }
@@ -79,8 +85,10 @@ ModelFingerprint ModelFingerprint::from_json(const json::Value& v) {
     f.position_encoding = v.get_string("position_encoding", f.position_encoding);
     f.rope_theta = v.get_double("rope_theta", f.rope_theta);
     f.max_context = static_cast<uint32_t>(v.get_int("max_context", f.max_context));
-    if (auto d = kv_dtype_from_string(v.get_string("kv_dtype", "fp16"))) f.kv_dtype = *d;
-    else throw std::runtime_error("model.kv_dtype: unknown dtype '" + v.get_string("kv_dtype") + "'");
+    if (auto d = kv_dtype_from_string(v.get_string("kv_dtype", "fp16")))
+        f.kv_dtype = *d;
+    else
+        throw std::runtime_error("model.kv_dtype: unknown dtype '" + v.get_string("kv_dtype") + "'");
     f.kv_layout = v.get_string("kv_layout", f.kv_layout);
     f.adapter_id = v.get_string("adapter_id", f.adapter_id);
     return f;

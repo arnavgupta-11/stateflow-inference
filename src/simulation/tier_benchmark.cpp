@@ -3,8 +3,18 @@
 // of the asynchronous transfer engine.
 #include "stateflow/tier_benchmark.hpp"
 
+#include <algorithm>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
+#include <memory>
+#include <ratio>
+#include <span>
+#include <string>
+#include <system_error>
+#include <utility>
+#include <vector>
 
 #include "stateflow/metrics.hpp"
 #include "stateflow/transfer_engine.hpp"
@@ -15,7 +25,9 @@ namespace fs = std::filesystem;
 using Clock = std::chrono::steady_clock;
 
 namespace {
-double us_since(Clock::time_point t) { return std::chrono::duration<double, std::micro>(Clock::now() - t).count(); }
+double us_since(Clock::time_point t) {
+    return std::chrono::duration<double, std::micro>(Clock::now() - t).count();
+}
 
 json::Value bench_tier(StorageTier& tier, std::size_t payload, std::size_t ops) {
     std::vector<double> put_us, get_us;
@@ -36,7 +48,8 @@ json::Value bench_tier(StorageTier& tier, std::size_t payload, std::size_t ops) 
         auto t = Clock::now();
         auto got = tier.get(k);
         get_us.push_back(us_since(t));
-        if (got) checksum_sink += crc32c(std::span<const std::byte>(got->data(), std::min<std::size_t>(got->size(), 64)));
+        if (got)
+            checksum_sink += crc32c(std::span<const std::byte>(got->data(), std::min<std::size_t>(got->size(), 64)));
     }
     double read_s = us_since(t_all) / 1e6;
     for (const auto& k : keys) tier.remove(k);

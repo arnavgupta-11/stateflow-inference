@@ -7,15 +7,21 @@ from pathlib import Path
 
 import pytest
 
-from stateflow import PATTERNS, Request, Segment, WorkloadSpec, generate, read_trace, write_trace
-from stateflow import analysis
+from stateflow import PATTERNS, Request, Segment, WorkloadSpec, analysis, generate, read_trace, write_trace
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def small(pattern, n=200, **kw):
-    s = WorkloadSpec(pattern=pattern, request_count=n, seed=3, prefix_tokens=512, document_tokens=1024,
-                     long_tokens_min=2048, long_tokens_max=4096)
+    s = WorkloadSpec(
+        pattern=pattern,
+        request_count=n,
+        seed=3,
+        prefix_tokens=512,
+        document_tokens=1024,
+        long_tokens_min=2048,
+        long_tokens_max=4096,
+    )
     for k, v in kw.items():
         setattr(s, k, v)
     return s
@@ -26,7 +32,7 @@ def test_every_pattern_generates_sorted_requests(pattern):
     reqs = generate(small(pattern))
     assert len(reqs) == 200
     assert [r.id for r in reqs] == list(range(200))
-    assert all(a.arrival_us <= b.arrival_us for a, b in zip(reqs, reqs[1:]))
+    assert all(a.arrival_us <= b.arrival_us for a, b in zip(reqs, reqs[1:], strict=False))
     assert all(r.prompt_tokens() > 0 and r.output_tokens > 0 for r in reqs)
 
 
@@ -46,11 +52,11 @@ def test_shared_prefix_reuses_identical_segments():
 
 def test_multi_turn_prompts_extend_previous_turn():
     reqs = generate(small("multi_turn", n=60, turns=5))
-    by_session = {}
+    by_session: dict[int, list[Request]] = {}
     for r in reqs:
         by_session.setdefault(r.session, []).append(r)
     for turns in by_session.values():
-        for prev, cur in zip(turns, turns[1:]):
+        for prev, cur in zip(turns, turns[1:], strict=False):
             prefix = [s.to_json() for s in prev.prompt + prev.response]
             assert [s.to_json() for s in cur.prompt[: len(prefix)]] == prefix
 

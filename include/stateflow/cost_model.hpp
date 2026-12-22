@@ -4,6 +4,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <optional>
@@ -18,10 +19,10 @@ namespace stateflow {
 struct ComputeCostModel {
     double prefill_us_per_token = 60.0;          ///< linear (MLP/projection) term
     double prefill_attn_us_per_token2 = 0.0004;  ///< quadratic attention term per (token x context)
-    double decode_us_per_token = 200.0;      ///< amortized worker occupancy per output token (batched decode)
+    double decode_us_per_token = 200.0;          ///< amortized worker occupancy per output token (batched decode)
     double decode_attn_us_per_ctx_token = 0.0005;
-    double cache_integration_us_per_block = 4.0; ///< bookkeeping to attach a reused block
-    double scheduling_overhead_us = 15.0;        ///< modeled router overhead per request
+    double cache_integration_us_per_block = 4.0;  ///< bookkeeping to attach a reused block
+    double scheduling_overhead_us = 15.0;         ///< modeled router overhead per request
 
     /// Prefill time for `new_tokens` given `context_before` tokens already in the KV cache.
     [[nodiscard]] double prefill_us(uint64_t new_tokens, uint64_t context_before) const;
@@ -54,10 +55,10 @@ struct TierCostTable {
 
 /// Result of choosing how much of a cached prefix to reuse.
 struct ReusePlan {
-    std::size_t blocks = 0;     ///< reuse blocks [0, blocks)
-    double retrieval_us = 0;    ///< modeled restore time for those blocks
-    double prefill_us = 0;      ///< modeled prefill for the remaining tokens
-    double displacement_us = 0; ///< making room in a full fastest tier for every block that enters it
+    std::size_t blocks = 0;      ///< reuse blocks [0, blocks)
+    double retrieval_us = 0;     ///< modeled restore time for those blocks
+    double prefill_us = 0;       ///< modeled prefill for the remaining tokens
+    double displacement_us = 0;  ///< making room in a full fastest tier for every block that enters it
     [[nodiscard]] double total_us() const { return retrieval_us + prefill_us + displacement_us; }
 };
 

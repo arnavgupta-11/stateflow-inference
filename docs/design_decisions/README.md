@@ -12,3 +12,6 @@ Short records of decisions with lasting consequences (context, decision, consequ
 | [0006](0006-dispatch-time-prefetch.md) | Start peer-to-peer pulls at dispatch time |
 | [0007](0007-minimal-dependencies.md) | No third-party runtime dependencies except optional SQLite |
 | [0008](0008-symmetric-displacement.md) | Charge the cost of making room symmetrically for restored and recomputed KV |
+| [0009](0009-one-check-command.md) | One check command that CI also runs; pinned tool versions |
+| [0010](0010-validate-trace-input.md) | Treat traces and configurations as untrusted input |
+| [0011](0011-python-310.md) | Python 3.10 minimum for the tooling |

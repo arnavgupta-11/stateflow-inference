@@ -3,6 +3,7 @@
 // blocks resident in one tier of one worker.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <list>
@@ -26,17 +27,17 @@ std::optional<EvictionPolicyKind> eviction_policy_from_string(std::string_view s
 struct VictimInfo {
     uint64_t payload_bytes = 0;
     uint32_t token_count = 0;
-    uint32_t depth = 0;               ///< position in its prefix chain
-    uint32_t resident_children = 0;   ///< cached blocks whose parent is this block
+    uint32_t depth = 0;              ///< position in its prefix chain
+    uint32_t resident_children = 0;  ///< cached blocks whose parent is this block
     uint64_t access_count = 0;
     SimTimeUs created_at = 0;
     SimTimeUs last_accessed_at = 0;
-    double recompute_cost_us = 0.0;   ///< estimated cost to regenerate the chain up to here
+    double recompute_cost_us = 0.0;  ///< estimated cost to regenerate the chain up to here
 };
 
 struct EvictionParams {
-    SimTimeUs ttl_us = 0;                 ///< TTL policy: idle time before expiry
-    double half_life_us = 30'000'000.0;   ///< cost-aware: recency decay half-life
+    SimTimeUs ttl_us = 0;                ///< TTL policy: idle time before expiry
+    double half_life_us = 30'000'000.0;  ///< cost-aware: recency decay half-life
 };
 
 class EvictionPolicy {

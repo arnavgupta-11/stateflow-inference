@@ -21,20 +21,20 @@ uint32_t dtype_size_bytes(KVDType d);
 
 struct ModelFingerprint {
     std::string model_id = "synthetic-transformer";
-    std::string revision = "v1";            ///< revision or weights hash
+    std::string revision = "v1";  ///< revision or weights hash
     std::string tokenizer_id = "synthetic-tokenizer-v1";
-    std::string chat_template = "none";     ///< prompt-rendering version
+    std::string chat_template = "none";  ///< prompt-rendering version
     uint32_t num_layers = 32;
     uint32_t num_attention_heads = 32;
-    uint32_t num_kv_heads = 8;              ///< GQA when < num_attention_heads
+    uint32_t num_kv_heads = 8;  ///< GQA when < num_attention_heads
     uint32_t head_dim = 128;
-    std::string attention = "gqa";          ///< attention configuration
+    std::string attention = "gqa";  ///< attention configuration
     std::string position_encoding = "rope";
     double rope_theta = 10000.0;
     uint32_t max_context = 32768;
     KVDType kv_dtype = KVDType::FP16;
-    std::string kv_layout = "paged_nhd";    ///< KV tensor layout
-    std::string adapter_id;                 ///< LoRA/adapter identity ("" = base)
+    std::string kv_layout = "paged_nhd";  ///< KV tensor layout
+    std::string adapter_id;               ///< LoRA/adapter identity ("" = base)
 
     /// 128-bit digest over every compatibility-relevant field.
     [[nodiscard]] BlockHash digest() const;

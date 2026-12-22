@@ -11,8 +11,8 @@ from __future__ import annotations
 import bisect
 import math
 import random
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
-from typing import Callable, Dict, List
 
 from .trace import Request, Segment
 
@@ -104,7 +104,7 @@ class _Builder:
     def __init__(self, spec: WorkloadSpec, rng: random.Random):
         self.s = spec
         self.rng = rng
-        self.out: List[Request] = []
+        self.out: list[Request] = []
 
     def seg(self, length: int) -> Segment:
         return Segment(seed=self.rng.getrandbits(63), length=length)
@@ -226,7 +226,7 @@ def _mixed_priority(b: _Builder, spec: WorkloadSpec) -> None:
         b.out.append(r)
 
 
-PATTERNS: Dict[str, Callable[[_Builder, WorkloadSpec], None]] = {
+PATTERNS: dict[str, Callable[[_Builder, WorkloadSpec], None]] = {
     "shared_prefix": _shared_prefix,  # A
     "multi_turn": _multi_turn,  # B
     "agent": _agent,  # C
@@ -238,7 +238,7 @@ PATTERNS: Dict[str, Callable[[_Builder, WorkloadSpec], None]] = {
 }
 
 
-def generate(spec: WorkloadSpec) -> List[Request]:
+def generate(spec: WorkloadSpec) -> list[Request]:
     if spec.pattern not in PATTERNS:
         raise ValueError(f"unknown pattern {spec.pattern!r}; choose from {sorted(PATTERNS)}")
     if spec.request_count < 0 or spec.rate_rps <= 0 or spec.tenants < 1:

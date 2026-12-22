@@ -3,9 +3,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <fstream>
 #include <map>
 #include <set>
+#include <stdexcept>
+#include <vector>
 
 #include "stateflow/trace.hpp"
 #include "test_util.hpp"

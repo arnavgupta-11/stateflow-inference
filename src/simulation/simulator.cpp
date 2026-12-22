@@ -5,20 +5,30 @@
 #include <array>
 #include <atomic>
 #include <chrono>
-#include <limits>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <ios>
+#include <limits>
 #include <map>
+#include <memory>
 #include <optional>
 #include <queue>
 #include <random>
 #include <stdexcept>
+#include <string>
+#include <system_error>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #if defined(__unix__) || defined(__APPLE__)
-#include <sys/resource.h>
 #include <unistd.h>
+
+#include <sys/resource.h>
 #endif
 
 #include "stateflow/hash.hpp"
@@ -41,7 +51,17 @@ std::vector<Request> load_requests(const SimulationConfig& cfg, const std::strin
 
 namespace {
 
-enum class EvType : uint8_t { Arrival, PrefillDone, Complete, DecodeReady, WorkerFail, WorkerRecover, Reconcile, Maintenance, PrefetchDone };
+enum class EvType : uint8_t {
+    Arrival,
+    PrefillDone,
+    Complete,
+    DecodeReady,
+    WorkerFail,
+    WorkerRecover,
+    Reconcile,
+    Maintenance,
+    PrefetchDone
+};
 
 struct Ev {
     SimTimeUs t = 0;
@@ -122,7 +142,9 @@ private:
     Rng rng_;
 };
 
-double ns_to_us(uint64_t ns) { return static_cast<double>(ns) / 1000.0; }
+double ns_to_us(uint64_t ns) {
+    return static_cast<double>(ns) / 1000.0;
+}
 
 }  // namespace
 
@@ -161,7 +183,8 @@ struct Simulator::Impl {
         scheduler = make_scheduler(cfg.scheduler);
         fault_rng = Rng(mix64(cfg.seed ^ 0xFA0175));
         if (!cfg.journal_path.empty()) journal = EventJournal::open(cfg.journal_path);
-        sink = std::make_unique<IndexSink>(index, journal.get(), cfg.faults.event_drop_probability, mix64(cfg.seed ^ 0xD20F));
+        sink = std::make_unique<IndexSink>(index, journal.get(), cfg.faults.event_drop_probability,
+                                           mix64(cfg.seed ^ 0xD20F));
 
         if (cfg.data_dir.empty()) {
             static std::atomic<uint64_t> counter{0};
@@ -204,6 +227,17 @@ struct Simulator::Impl {
             workers.push_back(std::move(w));
         }
         reqs.resize(requests.size());
+        // Reject impossible requests before simulating: a prompt longer than the
+        // model's context window cannot be served, and an absurd one would make
+        // the run hash billions of tokens.
+        for (const auto& req : requests) {
+            // Generation extends the context, so the prompt plus every output token must fit.
+            const uint64_t total = req.prompt_tokens() + std::max<uint64_t>(req.response_tokens(), req.output_tokens);
+            if (total > cfg.model.max_context)
+                throw std::invalid_argument(
+                    "request " + std::to_string(req.id.value) + " needs " + std::to_string(total) +
+                    " tokens of context, more than model.max_context (" + std::to_string(cfg.model.max_context) + ")");
+        }
     }
 
     ~Impl() {
@@ -339,7 +373,8 @@ struct Simulator::Impl {
         for (std::size_t i = d.local_blocks; i < d.local_blocks + d.peer_blocks && i < rs.chain.size(); ++i) {
             auto v = peer.cache->lookup(rs.chain[i]);
             TierId t = v ? v->tier : peer.cache->fastest_tier();
-            dur += tier_costs.restore_us(t, block_bytes) + static_cast<double>(block_bytes) * 1e6 / cfg.network.bandwidth_bytes_per_s;
+            dur += tier_costs.restore_us(t, block_bytes) +
+                   static_cast<double>(block_bytes) * 1e6 / cfg.network.bandwidth_bytes_per_s;
         }
         SimTimeUs start = std::max({now, w.link_free_at, peer.link_free_at});
         rs.prefetch_ready = start + static_cast<SimTimeUs>(std::ceil(dur));
@@ -421,8 +456,10 @@ struct Simulator::Impl {
         }
         Pending p = std::move(w.queue[best]);
         w.queue.erase(w.queue.begin() + static_cast<std::ptrdiff_t>(best));
-        if (w.spec.role == WorkerRole::Decode) start_decode(wi, p.req);
-        else start_prefill(wi, p);
+        if (w.spec.role == WorkerRole::Decode)
+            start_decode(wi, p.req);
+        else
+            start_prefill(wi, p);
     }
 
     void start_prefill(std::size_t wi, const Pending& p) {
@@ -501,7 +538,8 @@ struct Simulator::Impl {
             if (rs.prefetched.count(chain[i])) ++pulled;
         for (const auto& h : rs.prefetch_pins) act.pinned.push_back(h);  // released at completion
         rs.prefetch_pins.clear();
-        rec.local_reused_tokens = std::min<uint64_t>(r.prompt_tokens(), (k - pulled) * static_cast<uint64_t>(cfg.block_tokens));
+        rec.local_reused_tokens =
+            std::min<uint64_t>(r.prompt_tokens(), (k - pulled) * static_cast<uint64_t>(cfg.block_tokens));
         rec.peer_reused_tokens = std::min<uint64_t>(r.prompt_tokens() - rec.local_reused_tokens,
                                                     pulled * static_cast<uint64_t>(cfg.block_tokens));
         rs.reused_blocks = k;
@@ -714,7 +752,8 @@ struct Simulator::Impl {
     void on_maintenance() {
         for (auto& w : workers)
             if (w.alive) w.cache->expire(now, cfg.eviction_params.ttl_us);
-        if (outstanding > 0) push(now + std::max<SimTimeUs>(cfg.eviction_params.ttl_us / 4, 100'000), EvType::Maintenance);
+        if (outstanding > 0)
+            push(now + std::max<SimTimeUs>(cfg.eviction_params.ttl_us / 4, 100'000), EvType::Maintenance);
     }
 
     // ---------------------------------------------------------------- main loop
@@ -859,9 +898,11 @@ json::Value Simulator::Impl::build_results(double wall_s) {
     mod.set("retrieval_ms", summarize(restore).to_json(ms));
     json::Value byp;
     for (std::size_t p = 0; p < 3; ++p)
-        if (!ttft_by_prio[p].empty()) byp.set(to_string(static_cast<Priority>(p)), summarize(ttft_by_prio[p]).to_json(ms));
+        if (!ttft_by_prio[p].empty())
+            byp.set(to_string(static_cast<Priority>(p)), summarize(ttft_by_prio[p]).to_json(ms));
     mod.set("ttft_ms_by_priority", byp.is_null() ? json::Value(json::Object{}) : std::move(byp));
-    mod.set("deadline_attainment", deadline_total ? static_cast<double>(deadline_met) / static_cast<double>(deadline_total) : 1.0);
+    mod.set("deadline_attainment",
+            deadline_total ? static_cast<double>(deadline_met) / static_cast<double>(deadline_total) : 1.0);
     mod.set("prefill_tokens_total", prompt_total);
     mod.set("prefill_tokens_avoided", reused_local + reused_peer);
     mod.set("prefill_compute_s", recompute_us / 1e6);
@@ -905,7 +946,9 @@ json::Value Simulator::Impl::build_results(double wall_s) {
     xfer.set("restore_bytes", restore_bytes);
     xfer.set("p2p_bytes", p2p_bytes);
     xfer.set("kv_handoff_bytes", handoff_bytes);
-    xfer.set("transfer_bytes_per_request", completed ? static_cast<double>(restore_bytes + p2p_bytes + handoff_bytes) / static_cast<double>(completed) : 0.0);
+    xfer.set("transfer_bytes_per_request",
+             completed ? static_cast<double>(restore_bytes + p2p_bytes + handoff_bytes) / static_cast<double>(completed)
+                       : 0.0);
     xfer.set("p2p_failures", p2p_failures);
     if (!handoff.empty()) xfer.set("kv_handoff_ms", summarize(handoff).to_json(ms));
     mod.set("transfer", std::move(xfer));
@@ -967,9 +1010,12 @@ json::Value Simulator::Impl::build_results(double wall_s) {
     }
     json::Value cache;
     cache.set("enabled", cfg.cache_enabled);
-    cache.set("request_prefix_hit_rate", completed ? static_cast<double>(requests_with_hit) / static_cast<double>(completed) : 0.0);
-    cache.set("token_hit_rate", prompt_total ? static_cast<double>(reused_local + reused_peer) / static_cast<double>(prompt_total) : 0.0);
-    cache.set("block_hit_rate", blocks_req ? static_cast<double>(blocks_reused) / static_cast<double>(blocks_req) : 0.0);
+    cache.set("request_prefix_hit_rate",
+              completed ? static_cast<double>(requests_with_hit) / static_cast<double>(completed) : 0.0);
+    cache.set("token_hit_rate",
+              prompt_total ? static_cast<double>(reused_local + reused_peer) / static_cast<double>(prompt_total) : 0.0);
+    cache.set("block_hit_rate",
+              blocks_req ? static_cast<double>(blocks_reused) / static_cast<double>(blocks_req) : 0.0);
     cache.set("reused_tokens_local", reused_local);
     cache.set("reused_tokens_peer", reused_peer);
     cache.set("inserts", tot.inserts);
@@ -986,7 +1032,8 @@ json::Value Simulator::Impl::build_results(double wall_s) {
     cache.set("stale_index_requests", stale);
     cache.set("fallback_requests", fallbacks);
     cache.set("tiers", std::move(tiers_out));
-    cache.set("memory_bytes_per_cached_token", cached_tokens ? static_cast<double>(cached_bytes) / static_cast<double>(cached_tokens) : 0.0);
+    cache.set("memory_bytes_per_cached_token",
+              cached_tokens ? static_cast<double>(cached_bytes) / static_cast<double>(cached_tokens) : 0.0);
     out.set("cache", std::move(cache));
 
     auto is = index.stats();
@@ -1026,7 +1073,7 @@ json::Value Simulator::Impl::build_results(double wall_s) {
     meas.set("tier_io_wall_ms", measured_io_ns / 1e6);
     meas.set("tier_io", std::move(io_out));
 #if defined(__unix__) || defined(__APPLE__)
-    struct rusage ru{};
+    struct rusage ru {};
     getrusage(RUSAGE_SELF, &ru);
 #if defined(__APPLE__)
     meas.set("peak_rss_mb", static_cast<double>(ru.ru_maxrss) / (1024.0 * 1024.0));
@@ -1095,16 +1142,24 @@ SimulationResult Simulator::run() {
     return r;
 }
 
-std::size_t Simulator::worker_count() const { return impl_->workers.size(); }
-CacheManager& Simulator::cache(std::size_t i) { return *impl_->workers.at(i).cache; }
-PrefixCacheIndex& Simulator::index() { return impl_->index; }
+std::size_t Simulator::worker_count() const {
+    return impl_->workers.size();
+}
+CacheManager& Simulator::cache(std::size_t i) {
+    return *impl_->workers.at(i).cache;
+}
+PrefixCacheIndex& Simulator::index() {
+    return impl_->index;
+}
 
 void write_requests_csv(const std::string& path, const std::vector<RequestRecord>& records) {
     std::ofstream out(path, std::ios::trunc);
     if (!out) throw std::runtime_error("cannot write " + path);
     out << "id,priority,tenant,worker,decode_worker,arrival_us,start_us,prefill_done_us,first_token_us,completion_us,"
-           "ttft_us,e2e_us,queue_us,prompt_tokens,output_tokens,local_reused_tokens,peer_reused_tokens,recomputed_tokens,"
-           "blocks_requested,blocks_reused,blocks_promoted,restore_us,p2p_us,prefill_us,displacement_us,decode_us,handoff_us,restore_bytes,"
+           "ttft_us,e2e_us,queue_us,prompt_tokens,output_tokens,local_reused_tokens,peer_reused_tokens,recomputed_"
+           "tokens,"
+           "blocks_requested,blocks_reused,blocks_promoted,restore_us,p2p_us,prefill_us,displacement_us,decode_us,"
+           "handoff_us,restore_bytes,"
            "p2p_bytes,handoff_bytes,planned,executed,stale_index,fallback,rejected,attempts\n";
     auto wid = [](WorkerId w) { return w == kNoWorker ? -1 : static_cast<int64_t>(w.value); };
     for (const auto& r : records) {
@@ -1115,10 +1170,9 @@ void write_requests_csv(const std::string& path, const std::vector<RequestRecord
             << r.output_tokens << ',' << r.local_reused_tokens << ',' << r.peer_reused_tokens << ','
             << r.recomputed_tokens << ',' << r.blocks_requested << ',' << r.blocks_reused << ',' << r.blocks_promoted
             << ',' << r.restore_us << ',' << r.p2p_us << ',' << r.prefill_us << ',' << r.displacement_us << ','
-            << r.decode_us << ','
-            << r.handoff_us << ',' << r.restore_bytes << ',' << r.p2p_bytes << ',' << r.handoff_bytes << ','
-            << to_string(r.planned) << ',' << to_string(r.executed) << ',' << r.stale_index << ',' << r.fallback << ','
-            << r.rejected << ',' << r.attempts << '\n';
+            << r.decode_us << ',' << r.handoff_us << ',' << r.restore_bytes << ',' << r.p2p_bytes << ','
+            << r.handoff_bytes << ',' << to_string(r.planned) << ',' << to_string(r.executed) << ',' << r.stale_index
+            << ',' << r.fallback << ',' << r.rejected << ',' << r.attempts << '\n';
     }
 }
 

@@ -7,11 +7,11 @@ result) are as welcome as new features.
 ## Development setup
 
 ```bash
-scripts/build.sh debug          # or: cmake --preset debug && cmake --build --preset debug
-ctest --preset debug            # C++ unit, integration, concurrency and CLI tests
-python3 -m pip install -e "python[test]"
-python3 -m pytest python/tests
+python3 -m pip install -r requirements-dev.txt && python3 -m pip install -e python
+scripts/check.sh                # every check CI runs; must pass before a pull request
 ```
+
+For a faster loop while working: `cmake --preset debug && cmake --build --preset debug && ctest --preset debug`.
 
 Offline machines can use `--preset offline`, which replaces GoogleTest with a
 small compatible harness in `tests/support/minitest`.

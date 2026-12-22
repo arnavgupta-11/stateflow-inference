@@ -7,7 +7,7 @@ name = "stateflow-tools"
 version = "0.1.0"
 description = "Workload generation, experiment orchestration and analysis for the StateFlow inference-state manager"
 license = {text = "Apache-2.0"}
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["matplotlib>=3.5"]
 
 [project.optional-dependencies]

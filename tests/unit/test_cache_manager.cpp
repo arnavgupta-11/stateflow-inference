@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <utility>
+#include <vector>
+
 #include "stateflow/cache_manager.hpp"
 #include "test_util.hpp"
 
@@ -29,7 +35,8 @@ TEST(CacheManager, InsertLookupAndChecksum) {
 TEST(CacheManager, CapacityPressureDemotesThroughTiers) {
     TempDir d;
     auto c = make_cache(d.path, 2, 2, 2);
-    for (uint64_t i = 1; i <= 6; ++i) EXPECT_EQ(c->insert(meta(H(i)), payload(H(i)), static_cast<SimTimeUs>(i)).status, CacheStatus::Ok);
+    for (uint64_t i = 1; i <= 6; ++i)
+        EXPECT_EQ(c->insert(meta(H(i)), payload(H(i)), static_cast<SimTimeUs>(i)).status, CacheStatus::Ok);
     // LRU: oldest blocks were pushed down HBM -> host -> disk.
     EXPECT_EQ(c->lookup(H(6))->tier, TierId::HBM);
     EXPECT_EQ(c->lookup(H(5))->tier, TierId::HBM);

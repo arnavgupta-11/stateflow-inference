@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
+
 #include "stateflow/block.hpp"
+#include "stateflow/config.hpp"
 #include "stateflow/model_fingerprint.hpp"
 #include "stateflow/request.hpp"
 
@@ -166,4 +172,30 @@ TEST(Request, JsonRoundTrip) {
     auto back = Request::from_json(json::parse(r.to_json().dump()));
     EXPECT_EQ(back.to_json().dump(), r.to_json().dump());
     EXPECT_EQ(back.tokens(true), r.tokens(true));
+}
+
+TEST(Fingerprint, ZeroKvHeadsIsReportedNotACrash) {
+    // Regression: validate() used to compute num_attention_heads % num_kv_heads
+    // after reporting num_kv_heads == 0, which divided by zero.
+    ModelFingerprint f;
+    f.num_kv_heads = 0;
+    std::vector<std::string> errs;
+    EXPECT_NO_THROW(errs = f.validate());
+    ASSERT_FALSE(errs.empty());
+    EXPECT_NE(errs[0].find("num_kv_heads"), std::string::npos);
+    EXPECT_FALSE(validate_config(json::parse(R"({"model": {"num_kv_heads": 0}, "workers": [{"id": "a"}],
+        "memory_tiers": [{"id": "hbm", "type": "simulated", "capacity_bytes": 1000}]})"))
+                     .empty());
+}
+
+TEST(Request, MalformedSegmentsAreRejectedNotWrapped) {
+    // Regression: a negative length wrapped to ~4.3 billion tokens and a huge
+    // one was accepted, so one bad trace line made replay run indefinitely.
+    auto parse = [](const char* text) { return Request::from_json(json::parse(text)); };
+    EXPECT_THROW(parse(R"({"id": 1, "prompt": [{"seed": 1, "len": -1}]})"), std::runtime_error);
+    EXPECT_THROW(parse(R"({"id": 1, "prompt": [{"seed": 1, "len": 3000000000}]})"), std::runtime_error);
+    EXPECT_THROW(parse(R"({"id": 1, "prompt": [{"tokens": [1, -2]}]})"), std::runtime_error);
+    EXPECT_THROW(parse(R"({"id": 1, "prompt": [{"tokens": [5000000000]}]})"), std::runtime_error);
+    EXPECT_THROW(parse(R"({"id": 1, "output_tokens": -5, "prompt": [{"seed": 1, "len": 4}]})"), std::runtime_error);
+    EXPECT_NO_THROW(parse(R"({"id": 1, "prompt": [{"seed": 1, "len": 4}, {"tokens": [0, 4294967295]}]})"));
 }

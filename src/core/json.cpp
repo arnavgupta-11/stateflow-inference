@@ -3,10 +3,18 @@
 
 #include <cerrno>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <ios>
+#include <memory>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
 
 namespace stateflow::json {
 
@@ -245,8 +253,10 @@ private:
     void skip_ws() {
         while (pos_ < t_.size()) {
             char c = t_[pos_];
-            if (c == ' ' || c == '\n' || c == '\r' || c == '\t') ++pos_;
-            else break;
+            if (c == ' ' || c == '\n' || c == '\r' || c == '\t')
+                ++pos_;
+            else
+                break;
         }
     }
 
@@ -351,10 +361,14 @@ private:
         for (int i = 0; i < 4; ++i) {
             char c = t_[pos_++];
             v <<= 4;
-            if (c >= '0' && c <= '9') v |= static_cast<uint32_t>(c - '0');
-            else if (c >= 'a' && c <= 'f') v |= static_cast<uint32_t>(c - 'a' + 10);
-            else if (c >= 'A' && c <= 'F') v |= static_cast<uint32_t>(c - 'A' + 10);
-            else fail("bad \\u escape");
+            if (c >= '0' && c <= '9')
+                v |= static_cast<uint32_t>(c - '0');
+            else if (c >= 'a' && c <= 'f')
+                v |= static_cast<uint32_t>(c - 'a' + 10);
+            else if (c >= 'A' && c <= 'F')
+                v |= static_cast<uint32_t>(c - 'A' + 10);
+            else
+                fail("bad \\u escape");
         }
         return v;
     }
@@ -431,7 +445,9 @@ private:
 
 }  // namespace
 
-Value parse(std::string_view text) { return Parser(text).parse_document(); }
+Value parse(std::string_view text) {
+    return Parser(text).parse_document();
+}
 
 Value parse_file(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
@@ -458,7 +474,8 @@ void set_path(Value& root, std::string_view dotted_path, std::string_view value_
     std::size_t start = 0;
     while (true) {
         std::size_t dot = dotted_path.find('.', start);
-        std::string_view key = dotted_path.substr(start, dot == std::string_view::npos ? std::string_view::npos : dot - start);
+        std::string_view key =
+            dotted_path.substr(start, dot == std::string_view::npos ? std::string_view::npos : dot - start);
         bool last = dot == std::string_view::npos;
         if (cur->is_array()) {
             std::size_t idx = static_cast<std::size_t>(std::strtoull(std::string(key).c_str(), nullptr, 10));

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <gtest/gtest.h>
 
+#include <cstdint>
+#include <vector>
+
 #include "stateflow/cost_model.hpp"
 
 using namespace stateflow;
@@ -87,7 +90,7 @@ TEST(CostModel, DisplacementIsSymmetricBetweenRestoreAndRecompute) {
     EXPECT_NEAR(t.displacement_us(25'000'000), 1 + 10 + 1000.0, 1e-6);
     TierCostTable only_hbm;
     only_hbm.tiers[0] = TierCostModel{1, 1e12};
-    EXPECT_DOUBLE_EQ(only_hbm.displacement_us(1 << 20), 0.0);  // eviction is free
+    EXPECT_DOUBLE_EQ(only_hbm.displacement_us(1 << 20), 0.0);       // eviction is free
     EXPECT_DOUBLE_EQ(displacement_cost_us(10, 100, 1000, t), 0.0);  // fits in free space
     EXPECT_NEAR(displacement_cost_us(10, 100, 500, t), 5 * t.displacement_us(100), 1e-9);
 

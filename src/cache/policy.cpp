@@ -1,8 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/policy.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <limits>
+#include <list>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string_view>
+#include <tuple>
+#include <unordered_map>
 
 namespace stateflow {
 
