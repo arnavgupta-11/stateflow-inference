@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "stateflow/block.hpp"
+#include "stateflow/config.hpp"
 #include "stateflow/model_fingerprint.hpp"
 #include "stateflow/request.hpp"
 
@@ -170,4 +171,17 @@ TEST(Request, JsonRoundTrip) {
     auto back = Request::from_json(json::parse(r.to_json().dump()));
     EXPECT_EQ(back.to_json().dump(), r.to_json().dump());
     EXPECT_EQ(back.tokens(true), r.tokens(true));
+}
+
+TEST(Fingerprint, ZeroKvHeadsIsReportedNotACrash) {
+    // Regression: validate() used to compute num_attention_heads % num_kv_heads
+    // after reporting num_kv_heads == 0, which divided by zero.
+    ModelFingerprint f;
+    f.num_kv_heads = 0;
+    std::vector<std::string> errs;
+    EXPECT_NO_THROW(errs = f.validate());
+    ASSERT_FALSE(errs.empty());
+    EXPECT_NE(errs[0].find("num_kv_heads"), std::string::npos);
+    EXPECT_FALSE(validate_config(json::parse(R"({"model": {"num_kv_heads": 0}, "workers": [{"id": "a"}],
+        "memory_tiers": [{"id": "hbm", "type": "simulated", "capacity_bytes": 1000}]})")).empty());
 }
