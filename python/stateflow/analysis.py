@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import csv
 import json
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence
+from typing import Any
 
 
 def load(path: str | Path) -> dict:
@@ -18,7 +19,7 @@ def load(path: str | Path) -> dict:
         return json.load(f)
 
 
-def runs_of(doc: dict) -> List[dict]:
+def runs_of(doc: dict) -> list[dict]:
     """A comparison document has ``runs``; a single results document is one run."""
     return list(doc["runs"]) if "runs" in doc else [doc]
 
@@ -27,7 +28,7 @@ def label(run: dict) -> str:
     return run.get("preset") or f"{run['policy']['scheduler']}/{run['policy']['eviction']}"
 
 
-def get(run: dict, path: str, default: float = 0.0):
+def get(run: Mapping[str, Any], path: str, default: Any = 0.0) -> Any:
     cur = run
     for part in path.split("."):
         if not isinstance(cur, dict) or part not in cur:
@@ -51,7 +52,7 @@ def percentile(values: Sequence[float], p: float) -> float:
     return v[rank - 1]
 
 
-def summary_table(runs: Iterable[dict], metrics: Optional[List[str]] = None) -> List[Dict[str, object]]:
+def summary_table(runs: Iterable[dict], metrics: list[str] | None = None) -> list[dict[str, object]]:
     metrics = metrics or [
         "modeled.ttft_ms.p50",
         "modeled.ttft_ms.p95",
@@ -64,14 +65,14 @@ def summary_table(runs: Iterable[dict], metrics: Optional[List[str]] = None) -> 
     ]
     rows = []
     for r in runs:
-        row: Dict[str, object] = {"policy": label(r)}
+        row: dict[str, object] = {"policy": label(r)}
         for m in metrics:
             row[m] = get(r, m)
         rows.append(row)
     return rows
 
 
-def to_markdown(rows: List[Dict[str, object]]) -> str:
+def to_markdown(rows: list[dict[str, object]]) -> str:
     if not rows:
         return ""
     cols = list(rows[0].keys())
@@ -92,7 +93,7 @@ def best(runs: Iterable[dict], metric: str = "modeled.ttft_ms.p95") -> dict:
     return min(runs, key=lambda r: get(r, metric, float("inf")))
 
 
-def read_requests_csv(path: str | Path) -> List[dict]:
+def read_requests_csv(path: str | Path) -> list[dict]:
     with open(path, encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
@@ -123,7 +124,7 @@ def _plt():
 PALETTE = ["#2f6fb3", "#e07b39", "#3a9a5b", "#c4455a", "#7b62b5", "#8c6d46", "#d06fae", "#6f7782"]
 
 
-def plot_latency_bars(runs: List[dict], out: str | Path, title: str, metric: str = "ttft_ms") -> None:
+def plot_latency_bars(runs: list[dict], out: str | Path, title: str, metric: str = "ttft_ms") -> None:
     """Grouped bars of modeled p50/p95/p99 per policy."""
     plt = _plt()
     labels = [label(r) for r in runs]
@@ -146,14 +147,14 @@ def plot_latency_bars(runs: List[dict], out: str | Path, title: str, metric: str
 
 def plot_lines(
     xs: Sequence[float],
-    series: Dict[str, Sequence[float]],
+    series: Mapping[str, Sequence[float]],
     out: str | Path,
     title: str,
     xlabel: str,
     ylabel: str,
     logx: bool = False,
     logy: bool = False,
-    hline: Optional[float] = None,
+    hline: float | None = None,
     hline_label: str = "",
 ) -> None:
     plt = _plt()
@@ -182,7 +183,7 @@ def plot_lines(
     plt.close(fig)
 
 
-def plot_cdf(samples: Dict[str, Sequence[float]], out: str | Path, title: str, xlabel: str) -> None:
+def plot_cdf(samples: Mapping[str, Sequence[float]], out: str | Path, title: str, xlabel: str) -> None:
     plt = _plt()
     fig, ax = plt.subplots(figsize=(6.5, 4))
     for i, (name, vals) in enumerate(samples.items()):
@@ -201,7 +202,7 @@ def plot_cdf(samples: Dict[str, Sequence[float]], out: str | Path, title: str, x
     plt.close(fig)
 
 
-def plot_worker_load(runs: List[dict], out: str | Path, title: str) -> None:
+def plot_worker_load(runs: list[dict], out: str | Path, title: str) -> None:
     plt = _plt()
     fig, ax = plt.subplots(figsize=(max(6, 1.1 * len(runs) + 2), 4))
     nworkers = max(len(get(r, "modeled.scheduling.workers", [])) for r in runs)

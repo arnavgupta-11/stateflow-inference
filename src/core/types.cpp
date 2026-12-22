@@ -2,7 +2,11 @@
 #include "stateflow/types.hpp"
 
 #include <array>
+#include <cstdint>
 #include <cstdio>
+#include <optional>
+#include <string>
+#include <string_view>
 
 namespace stateflow {
 
@@ -37,10 +41,14 @@ std::optional<BlockHash> BlockHash::from_hex(std::string_view s) {
         uint64_t v = 0;
         for (char c : part) {
             v <<= 4;
-            if (c >= '0' && c <= '9') v |= static_cast<uint64_t>(c - '0');
-            else if (c >= 'a' && c <= 'f') v |= static_cast<uint64_t>(c - 'a' + 10);
-            else if (c >= 'A' && c <= 'F') v |= static_cast<uint64_t>(c - 'A' + 10);
-            else return std::nullopt;
+            if (c >= '0' && c <= '9')
+                v |= static_cast<uint64_t>(c - '0');
+            else if (c >= 'a' && c <= 'f')
+                v |= static_cast<uint64_t>(c - 'a' + 10);
+            else if (c >= 'A' && c <= 'F')
+                v |= static_cast<uint64_t>(c - 'A' + 10);
+            else
+                return std::nullopt;
         }
         return v;
     };

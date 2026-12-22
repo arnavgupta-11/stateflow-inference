@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate a StateFlow JSONL trace. Example:
 
-    scripts/generate_workload.py --pattern multi_turn --requests 2000 --seed 7 --out traces/mt.jsonl
+scripts/generate_workload.py --pattern multi_turn --requests 2000 --seed 7 --out traces/mt.jsonl
 """
+
 import sys
 from pathlib import Path
 

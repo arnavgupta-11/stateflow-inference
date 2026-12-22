@@ -28,41 +28,37 @@ jobs:
             compiler: clang
             cc: clang
             cxx: clang++
-          - os: macos-14
+          # macos-14 runners were retired on 2026-11-02; macos-15 is arm64.
+          - os: macos-15
             compiler: apple-clang
             cc: clang
             cxx: clang++
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - name: Install dependencies (Linux)
+      - name: Install system packages (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build libsqlite3-dev
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libsqlite3-dev clang-tidy
 
-      - name: Install dependencies (macOS)
+      - name: Install system packages (macOS)
         if: runner.os == 'macOS'
         run: brew install ninja
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - name: Configure
+      - name: Install pinned development tools
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install -e python
+
+      # The same single command developers run locally (see README).
+      - name: All checks
         env:
           CC: ${{ matrix.cc }}
           CXX: ${{ matrix.cxx }}
-        run: cmake --preset ci
-
-      - name: Build
-        run: cmake --build --preset ci
-
-      - name: C++ tests
-        run: ctest --preset ci
-
-      - name: Python tests
-        run: |
-          python -m pip install -e "python[test]"
-          STATEFLOW_BIN=build/ci/stateflow python -m pytest python/tests -q
+        run: scripts/check.sh ci
 
       - name: Benchmark smoke test (quick)
         if: matrix.compiler == 'gcc'

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <cstdint>
 #include <fstream>
+#include <stdexcept>
+#include <string>
 
 #include "stateflow/event.hpp"
 #include "stateflow/simulator.hpp"
@@ -89,7 +93,8 @@ TEST(Simulator, MultiTurnReusesConversationHistory) {
     auto nores = cfg_json(d.path.string(), "multi_turn", 240);
     json::set_path(nores, "cache.cache_responses", "false");
     auto r2 = run(nores);
-    EXPECT_LT(r2.results.find("cache")->get_double("token_hit_rate"), r.results.find("cache")->get_double("token_hit_rate"));
+    EXPECT_LT(r2.results.find("cache")->get_double("token_hit_rate"),
+              r.results.find("cache")->get_double("token_hit_rate"));
 }
 
 TEST(Simulator, WorkerFailureRedispatchesAndRecovers) {
@@ -113,7 +118,8 @@ TEST(Simulator, WorkerFailureRedispatchesAndRecovers) {
 TEST(Simulator, AllWorkersDeadRejectsRemainingRequests) {
     TempDir d;
     auto v = cfg_json(d.path.string(), "shared_prefix", 100);
-    v.set("faults", json::parse(R"({"worker_failures": [{"worker": "w0", "at_us": 100000}, {"worker": "w1", "at_us": 100000},
+    v.set("faults",
+          json::parse(R"({"worker_failures": [{"worker": "w0", "at_us": 100000}, {"worker": "w1", "at_us": 100000},
                                                           {"worker": "w2", "at_us": 100000}, {"worker": "w3", "at_us": 100000}]})"));
     auto r = run(v);
     EXPECT_GT(r.results.find("modeled")->get_int("rejected"), 80);
@@ -225,4 +231,26 @@ TEST(Simulator, ReplayOfWrittenTraceMatchesGeneration) {
     auto a = run(cfg_json(d.path.string(), "agent", 120));
     auto b = run(v);
     EXPECT_EQ(a.results.find("modeled")->find("ttft_ms")->dump(), b.results.find("modeled")->find("ttft_ms")->dump());
+}
+
+TEST(Simulator, RequestsLongerThanTheModelContextAreRejectedUpFront) {
+    TempDir d;
+    auto cfg = SimulationConfig::from_json(cfg_json(d.path.string()));
+    Request r;
+    r.id = RequestId(7);
+    r.prompt = {Segment{1, cfg.model.max_context + 1, {}}};
+    r.output_tokens = 4;
+    try {
+        Simulator sim(cfg, {r});
+        ADD_FAILURE() << "expected the oversized request to be rejected";
+    } catch (const std::invalid_argument& e) {
+        EXPECT_NE(std::string(e.what()).find("request 7"), std::string::npos) << e.what();
+        EXPECT_NE(std::string(e.what()).find("max_context"), std::string::npos) << e.what();
+    }
+    // A prompt that fits alone but not together with its output is rejected too.
+    r.prompt = {Segment{1, cfg.model.max_context - 10, {}}};
+    r.output_tokens = 11;
+    EXPECT_THROW(Simulator(cfg, {r}), std::invalid_argument);
+    r.output_tokens = 10;
+    EXPECT_NO_THROW(Simulator(cfg, {r}));
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <map>
 
 #include "stateflow/policy.hpp"
@@ -8,7 +9,9 @@
 using namespace stateflow;
 
 namespace {
-BlockHash B(uint64_t i) { return BlockHash{0, i}; }
+BlockHash B(uint64_t i) {
+    return BlockHash{0, i};
+}
 auto all = [](const BlockHash&) { return true; };
 auto no_info = [](const BlockHash&) { return VictimInfo{}; };
 }  // namespace
@@ -37,8 +40,8 @@ TEST(Eviction, LfuEvictsLeastFrequent) {
 }
 
 TEST(Eviction, VictimRespectsEligibility) {
-    for (auto k : {EvictionPolicyKind::LRU, EvictionPolicyKind::FIFO, EvictionPolicyKind::LFU,
-                   EvictionPolicyKind::TTL, EvictionPolicyKind::CostAware, EvictionPolicyKind::PrefixAware}) {
+    for (auto k : {EvictionPolicyKind::LRU, EvictionPolicyKind::FIFO, EvictionPolicyKind::LFU, EvictionPolicyKind::TTL,
+                   EvictionPolicyKind::CostAware, EvictionPolicyKind::PrefixAware}) {
         auto p = make_eviction_policy(k);
         for (uint64_t i = 1; i <= 4; ++i) p->on_insert(B(i), static_cast<SimTimeUs>(i));
         auto only3 = [](const BlockHash& h) { return h == B(3); };

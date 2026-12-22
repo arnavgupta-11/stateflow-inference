@@ -12,6 +12,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -20,6 +21,7 @@
 #include <span>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "stateflow/hash.hpp"
@@ -29,10 +31,11 @@ namespace stateflow {
 
 /// Modeled cost of moving `bytes` in or out of a tier.
 struct TierCostModel {
-    double latency_us = 0.0;               ///< fixed startup latency per operation
-    double bandwidth_bytes_per_s = 1e12;   ///< effective bandwidth
+    double latency_us = 0.0;              ///< fixed startup latency per operation
+    double bandwidth_bytes_per_s = 1e12;  ///< effective bandwidth
     [[nodiscard]] double transfer_us(uint64_t bytes) const {
-        return latency_us + (bandwidth_bytes_per_s > 0 ? static_cast<double>(bytes) * 1e6 / bandwidth_bytes_per_s : 0.0);
+        return latency_us +
+               (bandwidth_bytes_per_s > 0 ? static_cast<double>(bytes) * 1e6 / bandwidth_bytes_per_s : 0.0);
     }
 };
 
@@ -64,8 +67,8 @@ struct TierStats {
 
 struct TierConfig {
     TierId id = TierId::HBM;
-    std::string kind;            ///< "simulated" | "memory" | "filesystem" | "remote_simulated"
-    uint64_t capacity_bytes = 0; ///< logical capacity
+    std::string kind;             ///< "simulated" | "memory" | "filesystem" | "remote_simulated"
+    uint64_t capacity_bytes = 0;  ///< logical capacity
     TierCostModel cost;
     std::filesystem::path path;  ///< filesystem tiers only
     bool fsync = false;          ///< filesystem tiers only

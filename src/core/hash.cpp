@@ -4,7 +4,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <cstring>
+#include <span>
+#include <string_view>
+#include <vector>
 
 namespace stateflow {
 
@@ -14,7 +19,9 @@ constexpr uint64_t kSeedB = 0x13198A2E03707344ULL;
 constexpr uint64_t kMulA = 0x9FB21C651E98DF25ULL;
 constexpr uint64_t kMulB = 0xC2B2AE3D27D4EB4FULL;
 
-constexpr uint64_t rotl(uint64_t x, int r) { return (x << r) | (x >> (64 - r)); }
+constexpr uint64_t rotl(uint64_t x, int r) {
+    return (x << r) | (x >> (64 - r));
+}
 
 constexpr std::array<uint32_t, 256> make_crc_table() {
     std::array<uint32_t, 256> t{};

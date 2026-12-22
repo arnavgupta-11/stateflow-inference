@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/request.hpp"
 
+#include <cstddef>
+#include <cstdint>
 #include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "stateflow/hash.hpp"
 
@@ -37,6 +42,23 @@ std::vector<uint32_t> Request::tokens(bool include_response) const {
 }
 
 namespace {
+
+// Traces are external input: range-check every number instead of letting a
+// cast wrap it (a length of -1 used to become ~4.3 billion tokens).
+constexpr int64_t kMaxSegmentTokens = 1 << 24;  // far above any model context
+
+uint32_t checked_u32(const json::Value& v, const char* what, int64_t max) {
+    const int64_t x = v.as_int();
+    if (x < 0 || x > max)
+        throw std::runtime_error(std::string(what) + " must be between 0 and " + std::to_string(max) + ", got " +
+                                 std::to_string(x));
+    return static_cast<uint32_t>(x);
+}
+
+uint32_t token_id(const json::Value& t) {
+    return checked_u32(t, "token id", UINT32_MAX);
+}
+
 json::Value segments_to_json(const std::vector<Segment>& segs) {
     json::Value arr{json::Array{}};
     for (const auto& s : segs) {
@@ -60,10 +82,10 @@ std::vector<Segment> segments_from_json(const json::Value* v) {
     for (const auto& e : v->as_array()) {
         Segment s;
         if (const auto* toks = e.find("tokens")) {
-            for (const auto& t : toks->as_array()) s.literal.push_back(static_cast<uint32_t>(t.as_int()));
+            for (const auto& t : toks->as_array()) s.literal.push_back(token_id(t));
         } else {
             s.seed = static_cast<uint64_t>(e.get_int("seed"));
-            s.length = static_cast<uint32_t>(e.get_int("len"));
+            if (const auto* len = e.find("len")) s.length = checked_u32(*len, "segment len", kMaxSegmentTokens);
         }
         out.push_back(std::move(s));
     }
@@ -108,13 +130,16 @@ Request Request::from_json(const json::Value& v) {
     r.session = static_cast<uint64_t>(v.get_int("session"));
     if (const auto* lit = v.find("prompt_tokens"); lit && lit->is_array()) {
         Segment s;
-        for (const auto& t : lit->as_array()) s.literal.push_back(static_cast<uint32_t>(t.as_int()));
+        for (const auto& t : lit->as_array()) s.literal.push_back(token_id(t));
         r.prompt.push_back(std::move(s));
     } else {
         r.prompt = segments_from_json(v.find("prompt"));
     }
     r.response = segments_from_json(v.find("response"));
-    r.output_tokens = static_cast<uint32_t>(v.get_int("output_tokens", static_cast<int64_t>(r.response_tokens())));
+    if (const auto* out = v.find("output_tokens"))
+        r.output_tokens = checked_u32(*out, "output_tokens", kMaxSegmentTokens);
+    else
+        r.output_tokens = static_cast<uint32_t>(r.response_tokens());
     r.deadline_us = v.get_int("deadline_us");
     if (const auto* refs = v.find("content_refs")) {
         for (const auto& e : refs->as_array())

@@ -2,7 +2,14 @@
 #include "stateflow/cache_index.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <mutex>
+#include <span>
+#include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace stateflow {
 
@@ -17,8 +24,10 @@ void PrefixCacheIndex::purge_worker_locked(WorkerId w) {
         auto& locs = it->second.locs;
         locs.erase(std::remove_if(locs.begin(), locs.end(), [&](const BlockLocation& l) { return l.worker == w; }),
                    locs.end());
-        if (locs.empty()) it = records_.erase(it);
-        else ++it;
+        if (locs.empty())
+            it = records_.erase(it);
+        else
+            ++it;
     }
 }
 
@@ -183,7 +192,9 @@ std::vector<BlockLocation> PrefixCacheIndex::locations(const BlockHash& h) const
     return out;
 }
 
-bool PrefixCacheIndex::contains(const BlockHash& h) const { return !locations(h).empty(); }
+bool PrefixCacheIndex::contains(const BlockHash& h) const {
+    return !locations(h).empty();
+}
 
 ReconcileReport PrefixCacheIndex::diff_locked(const CacheSnapshot& snap) const {
     ReconcileReport rep;

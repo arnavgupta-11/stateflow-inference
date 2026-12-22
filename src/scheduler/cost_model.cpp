@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/cost_model.hpp"
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <vector>
 
 namespace stateflow {
 
@@ -74,8 +79,10 @@ double TierCostTable::displacement_us(uint64_t bytes) const {
     std::size_t fastest = kNumTiers, next = kNumTiers;
     for (std::size_t i = 0; i < kNumTiers; ++i) {
         if (!tiers[i]) continue;
-        if (fastest == kNumTiers) fastest = i;
-        else if (next == kNumTiers) next = i;
+        if (fastest == kNumTiers)
+            fastest = i;
+        else if (next == kNumTiers)
+            next = i;
     }
     if (next == kNumTiers) return 0.0;
     const auto& a = *tiers[fastest];
@@ -107,8 +114,8 @@ ReusePlan plan_reuse(const std::vector<TierId>& block_tiers, uint64_t prompt_tok
         retrieval += transfer_bias * restore + compute.cache_integration_us_per_block;
         const uint64_t reused = std::min<uint64_t>(prompt_tokens, k * static_cast<uint64_t>(block_tokens));
         const double prefill = compute.prefill_us(prompt_tokens - reused, reused);
-        const double displace = displacement_cost_us(total_blocks - std::min(total_blocks, resident), block_bytes,
-                                                     fast_free_bytes, tiers);
+        const double displace =
+            displacement_cost_us(total_blocks - std::min(total_blocks, resident), block_bytes, fast_free_bytes, tiers);
         if (retrieval + prefill + displace < best.total_us()) {
             best.blocks = k;
             best.retrieval_us = retrieval;

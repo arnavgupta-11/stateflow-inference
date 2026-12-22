@@ -1,0 +1,8 @@
+# Exact versions of the development tools used by scripts/check.sh and CI.
+# Install: python3 -m pip install -r requirements-dev.txt && python3 -m pip install -e python
+clang-format==18.1.3
+ruff==0.16.9
+mypy==2.3.1
+pytest==9.1.1
+hypothesis==6.163.0
+matplotlib==3.11.2

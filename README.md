@@ -7,7 +7,7 @@ prefix-aware routing, state transfer, and adaptive LLM request scheduling.
 
 [![CI](https://github.com/arnavgupta-11/stateflow-inference/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 [![Sanitizers](https://github.com/arnavgupta-11/stateflow-inference/actions/workflows/sanitizer.yml/badge.svg)](.github/workflows/sanitizer.yml)
-License: Apache-2.0 · C++20 · Python 3.9+ · macOS and Linux
+License: Apache-2.0 · C++20 · Python 3.10+ · macOS and Linux
 
 > **Simulated vs measured.** StateFlow v0.1 runs on a CPU. Accelerator memory,
 > compute, the network and remote storage are **modeled** with configurable
@@ -145,7 +145,7 @@ control, and prefill/decode disaggregation with modeled KV hand-off. See
 ## 7. Installation
 
 Requirements: a C++20 compiler (Clang 15+/Apple Clang 15+ or GCC 12+), CMake
-3.25+, Ninja (recommended), Python 3.9+ with matplotlib for the tooling.
+3.25+, Ninja (recommended), Python 3.10+ with matplotlib for the tooling.
 SQLite 3 is optional (event journal; JSON lines otherwise).
 
 ```bash
@@ -156,15 +156,31 @@ sudo apt-get install -y cmake ninja-build g++ libsqlite3-dev python3-matplotlib
 
 git clone https://github.com/arnavgupta-11/stateflow-inference.git
 cd stateflow-inference
-python3 -m pip install -e "python[test]"   # Python tooling (optional)
+# Development tools (exact versions) and the Python tooling:
+python3 -m pip install -r requirements-dev.txt && python3 -m pip install -e python
 ```
 
 ## 8. Build and test
 
+**One command runs every check**, exactly as CI does:
+
+```bash
+scripts/check.sh            # or: scripts/check.sh offline   (no network: skips the GoogleTest download)
+```
+
+It runs, in order: C++ formatting (clang-format), Python lint and formatting
+(ruff), Python types (mypy), a warnings-as-errors build, a check that every
+standard-library name has its header included (clang-tidy; skipped locally if
+clang-tidy is not installed), the C++ tests (unit, integration, concurrency,
+CLI) and the Python tests. To fix formatting rather than check it:
+`git ls-files '*.cpp' '*.hpp' '*.h' | xargs clang-format -i && ruff format .`
+
+Individual steps:
+
 ```bash
 scripts/build.sh release        # cmake --preset release && cmake --build --preset release
-ctest --preset release          # unit, integration, concurrency and CLI tests
-python3 -m pytest python/tests  # Python tooling tests (+ C++/Python trace round trip)
+ctest --preset release          # C++ tests
+STATEFLOW_BIN=build/release/stateflow python3 -m pytest python/tests
 
 cmake --preset asan && cmake --build --preset asan && ctest --preset asan   # ASan + UBSan
 cmake --preset tsan && cmake --build --preset tsan && ctest --preset tsan   # ThreadSanitizer
@@ -173,6 +189,23 @@ cmake --preset tsan && cmake --build --preset tsan && ctest --preset tsan   # Th
 GoogleTest is used when installed and otherwise downloaded by CMake. Offline
 machines can use `--preset offline`, which swaps in a small GoogleTest-compatible
 harness bundled in `tests/support/minitest`.
+
+### Environment variables
+
+StateFlow needs no secrets, credentials or `.env` file. Optional variables:
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `STATEFLOW_BIN` | Python tests, `run_experiments.py` | Path to the `stateflow` binary (default: `build/stateflow`) |
+| `CC`, `CXX` | CMake | Compiler to build with |
+| `SF_TEST_FILTER` | offline test harness | Run only tests whose name contains this text |
+| `ASAN_OPTIONS`, `UBSAN_OPTIONS`, `TSAN_OPTIONS` | sanitizer builds | Standard sanitizer settings (CI's are in `.github/workflows/sanitizer.yml`) |
+
+### Deployment
+
+There is nothing to deploy: StateFlow is a command-line tool and C++ library
+that runs locally. Releases are git tags (`v0.1.0`); `cmake --install` installs
+the `stateflow` binary.
 
 ## 9. Example configuration
 

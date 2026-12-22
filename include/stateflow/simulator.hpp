@@ -7,6 +7,7 @@
 // its wall-clock cost is reported separately under "measured".
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
@@ -19,9 +20,9 @@
 namespace stateflow {
 
 struct SimulationResult {
-    json::Value results;               ///< summary document (see docs/benchmarking.md)
+    json::Value results;  ///< summary document (see docs/benchmarking.md)
     std::vector<RequestRecord> requests;
-    json::Value final_state;           ///< per-worker cache snapshot (for `inspect`)
+    json::Value final_state;  ///< per-worker cache snapshot (for `inspect`)
 };
 
 /// Generate the configured workload, or load the configured trace file.

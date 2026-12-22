@@ -38,7 +38,9 @@ inline constexpr std::size_t kNumTiers = 4;
 
 const char* to_string(TierId t);
 std::optional<TierId> tier_from_string(std::string_view s);
-inline constexpr std::size_t tier_index(TierId t) { return static_cast<std::size_t>(t); }
+inline constexpr std::size_t tier_index(TierId t) {
+    return static_cast<std::size_t>(t);
+}
 
 /// 128-bit content identifier for a KV block. This is an identifier, NOT a
 /// cryptographic digest and NOT encryption (see docs/cache_identity.md).
@@ -72,14 +74,10 @@ std::optional<WorkerRole> role_from_string(std::string_view s);
 
 template <class Tag, class T>
 struct std::hash<stateflow::StrongId<Tag, T>> {
-    std::size_t operator()(const stateflow::StrongId<Tag, T>& id) const noexcept {
-        return std::hash<T>{}(id.value);
-    }
+    std::size_t operator()(const stateflow::StrongId<Tag, T>& id) const noexcept { return std::hash<T>{}(id.value); }
 };
 
 template <>
 struct std::hash<stateflow::BlockHash> {
-    std::size_t operator()(const stateflow::BlockHash& h) const noexcept {
-        return stateflow::BlockHashHasher{}(h);
-    }
+    std::size_t operator()(const stateflow::BlockHash& h) const noexcept { return stateflow::BlockHashHasher{}(h); }
 };

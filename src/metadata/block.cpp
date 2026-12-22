@@ -2,6 +2,12 @@
 #include "stateflow/block.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <span>
+#include <string>
+#include <vector>
 
 #include "stateflow/hash.hpp"
 
@@ -50,8 +56,7 @@ BlockHash hash_block(const BlockHash& model_digest, const std::string& namespace
 
 std::vector<BlockHash> compute_chain(const BlockHash& model_digest, std::span<const uint32_t> tokens,
                                      const ChainOptions& opt) {
-    return compute_chain_streaming(
-        model_digest, tokens.size(), [&](uint64_t i) { return tokens[i]; }, opt);
+    return compute_chain_streaming(model_digest, tokens.size(), [&](uint64_t i) { return tokens[i]; }, opt);
 }
 
 std::vector<BlockHash> compute_chain_streaming(const BlockHash& model_digest, uint64_t total_tokens,

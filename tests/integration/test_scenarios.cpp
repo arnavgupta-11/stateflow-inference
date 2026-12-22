@@ -2,6 +2,12 @@
 // Integration scenarios 1-8 from the specification (section 17).
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
 #include "stateflow/cache_index.hpp"
 #include "stateflow/scheduler.hpp"
 #include "stateflow/simulator.hpp"
@@ -88,7 +94,8 @@ TEST(Scenario, S3_CacheRestoration) {
     auto cfg = SimulationConfig::from_json(v);
     std::vector<Request> reqs;
     reqs.push_back(make_request(0, 0, 100, 160, 1));
-    for (uint64_t i = 1; i <= 4; ++i) reqs.push_back(make_request(i, static_cast<SimTimeUs>(i) * 1'000'000, 200 + i, 160, 9));
+    for (uint64_t i = 1; i <= 4; ++i)
+        reqs.push_back(make_request(i, static_cast<SimTimeUs>(i) * 1'000'000, 200 + i, 160, 9));
     reqs.push_back(make_request(5, 10'000'000, 100, 160, 3));
     Simulator sim(cfg, reqs);
     auto res = sim.run();
@@ -107,9 +114,11 @@ TEST(Scenario, S4_WorkerRouting) {
     EventBus bus;
     bus.subscribe([&](const CacheEvent& e) { idx.apply(e); });
     std::vector<std::unique_ptr<CacheManager>> caches;
-    for (uint32_t w = 0; w < 3; ++w) caches.push_back(make_cache(d.path, 32, 0, 0, &bus, EvictionPolicyKind::LRU, WorkerId(w)));
+    for (uint32_t w = 0; w < 3; ++w)
+        caches.push_back(make_cache(d.path, 32, 0, 0, &bus, EvictionPolicyKind::LRU, WorkerId(w)));
     auto chain = insert_chain(*caches[0], 1, 12);  // worker 0: full prefix
-    for (int i = 0; i < 6; ++i) caches[1]->insert(meta(chain[i], i ? chain[i - 1] : BlockHash{}, i), payload(chain[i]), 0);
+    for (int i = 0; i < 6; ++i)
+        caches[1]->insert(meta(chain[i], i ? chain[i - 1] : BlockHash{}, i), payload(chain[i]), 0);
     Request r;
     r.prompt = {Segment{1, 12 * 64, {}}};
     std::vector<WorkerView> views(3);
@@ -140,7 +149,7 @@ TEST(Scenario, S4_WorkerRouting) {
     EXPECT_EQ(decide(SchedulerPolicyKind::LongestPrefix).worker, WorkerId(0));  // longest match, ignores load
     EXPECT_EQ(decide(SchedulerPolicyKind::LeastQueued).worker, WorkerId(1));
     auto adaptive = decide(SchedulerPolicyKind::Adaptive);
-    EXPECT_NE(adaptive.worker, WorkerId(0));  // 2 s backlog outweighs the reuse
+    EXPECT_NE(adaptive.worker, WorkerId(0));                      // 2 s backlog outweighs the reuse
     EXPECT_GT(adaptive.local_blocks + adaptive.peer_blocks, 0u);  // but still reuses state
 }
 
@@ -191,7 +200,8 @@ TEST(Scenario, S6_IndexRecovery) {
     // Index reset followed by reconciliation also converges.
     sim.index().clear();
     for (std::size_t w = 0; w < sim.worker_count(); ++w) sim.index().reconcile(sim.cache(w).snapshot());
-    for (std::size_t w = 0; w < sim.worker_count(); ++w) EXPECT_TRUE(sim.index().diff(sim.cache(w).snapshot()).consistent());
+    for (std::size_t w = 0; w < sim.worker_count(); ++w)
+        EXPECT_TRUE(sim.index().diff(sim.cache(w).snapshot()).consistent());
 
     // With periodic reconciliation enabled the run repairs itself.
     json::set_path(v, "faults.reconcile_interval_us", "500000");
@@ -199,7 +209,9 @@ TEST(Scenario, S6_IndexRecovery) {
     Simulator sim2(cfg2, load_requests(cfg2));
     auto res2 = sim2.run();
     EXPECT_GT(res2.results.find("index")->get_int("reconciliations"), 0);
-    EXPECT_GT(res2.results.find("index")->get_int("reconcile_added") + res2.results.find("index")->get_int("reconcile_removed"), 0);
+    EXPECT_GT(res2.results.find("index")->get_int("reconcile_added") +
+                  res2.results.find("index")->get_int("reconcile_removed"),
+              0);
 }
 
 // Scenario 7: the cache exceeds its limits; active (pinned) blocks are never evicted.
@@ -208,7 +220,8 @@ TEST(Scenario, S7_MemoryPressure) {
     auto c = make_cache(d.path, 4, 0, 0);
     auto active = insert_chain(*c, 1, 4);
     for (auto& h : active) ASSERT_TRUE(c->pin(h));
-    for (uint64_t i = 100; i < 120; ++i) EXPECT_EQ(c->insert(meta(H(i)), payload(H(i)), 1).status, CacheStatus::NoCapacity);
+    for (uint64_t i = 100; i < 120; ++i)
+        EXPECT_EQ(c->insert(meta(H(i)), payload(H(i)), 1).status, CacheStatus::NoCapacity);
     for (auto& h : active) EXPECT_TRUE(c->contains_available(h));
 
     // System level: HBM smaller than many working sets.

@@ -2,6 +2,8 @@
 // Simulation configuration (JSON) and baseline policy presets.
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -37,11 +39,11 @@ struct WorkerFailureSpec {
 };
 
 struct FaultSpec {
-    double transfer_failure_probability = 0;   ///< tier write failures during moves/inserts
-    double checksum_corruption_probability = 0;///< silent payload corruption on tier writes
-    double p2p_failure_probability = 0;        ///< network failure per peer block pull
-    double event_drop_probability = 0;         ///< index events lost in transit
-    SimTimeUs reconcile_interval_us = 0;       ///< periodic index reconciliation (0 = off)
+    double transfer_failure_probability = 0;     ///< tier write failures during moves/inserts
+    double checksum_corruption_probability = 0;  ///< silent payload corruption on tier writes
+    double p2p_failure_probability = 0;          ///< network failure per peer block pull
+    double event_drop_probability = 0;           ///< index events lost in transit
+    SimTimeUs reconcile_interval_us = 0;         ///< periodic index reconciliation (0 = off)
     std::vector<WorkerFailureSpec> worker_failures;
 };
 
@@ -58,16 +60,16 @@ struct SimulationConfig {
     EvictionPolicyKind eviction = EvictionPolicyKind::LRU;
     EvictionParams eviction_params;
     bool cache_enabled = true;
-    bool cache_responses = true;     ///< cache KV of generated tokens (multi-turn reuse)
+    bool cache_responses = true;  ///< cache KV of generated tokens (multi-turn reuse)
     bool verify_checksums = true;
     bool allow_offload = true;
     uint64_t materialize_bytes = 4096;  ///< real bytes stored per block (capacity uses logical size)
-    std::string data_dir;            ///< root for disk tiers ("" = system temp dir)
+    std::string data_dir;               ///< root for disk tiers ("" = system temp dir)
     bool keep_data = false;
     FaultSpec faults;
     json::Value workload;
     std::string journal_path;
-    json::Value raw;                 ///< the configuration as given
+    json::Value raw;  ///< the configuration as given
 
     [[nodiscard]] uint64_t block_bytes() const { return model.kv_bytes_per_token() * block_tokens; }
     [[nodiscard]] TierCostTable tier_cost_table() const;

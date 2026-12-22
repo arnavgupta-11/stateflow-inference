@@ -6,6 +6,7 @@
 // wall-clock / byte counts observed while running). They are never mixed.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -29,15 +30,15 @@ struct RequestRecord {
     uint32_t blocks_requested = 0, blocks_reused = 0, blocks_promoted = 0, blocks_inserted = 0;
     uint32_t index_predicted_blocks = 0;
     double restore_us = 0, p2p_us = 0, prefill_us = 0, decode_us = 0, handoff_us = 0;
-    double displacement_us = 0;   ///< making room for newly computed blocks before the first token
+    double displacement_us = 0;  ///< making room for newly computed blocks before the first token
     double est_total_us = 0;
     uint64_t restore_bytes = 0, p2p_bytes = 0, handoff_bytes = 0;
     ReuseStrategy planned = ReuseStrategy::Recompute;
     ReuseStrategy executed = ReuseStrategy::Recompute;
-    bool stale_index = false;     ///< index promised more than the worker had
-    bool fallback = false;        ///< a planned reuse/transfer fell back to recomputation
+    bool stale_index = false;  ///< index promised more than the worker had
+    bool fallback = false;     ///< a planned reuse/transfer fell back to recomputation
     bool rejected = false;
-    uint32_t attempts = 1;        ///< > 1 when re-dispatched after a worker failure
+    uint32_t attempts = 1;  ///< > 1 when re-dispatched after a worker failure
 
     [[nodiscard]] double ttft_us() const { return static_cast<double>(first_token - arrival); }
     [[nodiscard]] double e2e_us() const { return static_cast<double>(completion - arrival); }
