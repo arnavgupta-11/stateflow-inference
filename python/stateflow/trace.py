@@ -14,9 +14,9 @@ sequences, so prefix reuse in the simulator is based on exact token identity.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, List, Optional
 
 PRIORITIES = ("interactive", "agent", "batch")
 
@@ -25,7 +25,7 @@ PRIORITIES = ("interactive", "agent", "batch")
 class Segment:
     seed: int = 0
     length: int = 0
-    tokens: Optional[List[int]] = None
+    tokens: list[int] | None = None
 
     def size(self) -> int:
         return len(self.tokens) if self.tokens is not None else self.length
@@ -36,7 +36,7 @@ class Segment:
         return {"seed": self.seed, "len": self.length}
 
     @staticmethod
-    def from_json(d: dict) -> "Segment":
+    def from_json(d: dict) -> Segment:
         if "tokens" in d:
             return Segment(tokens=[int(t) for t in d["tokens"]])
         return Segment(seed=int(d["seed"]), length=int(d["len"]))
@@ -46,12 +46,12 @@ class Segment:
 class Request:
     id: int
     arrival_us: int
-    prompt: List[Segment]
+    prompt: list[Segment]
     output_tokens: int
     tenant: str = "default"
     priority: str = "interactive"
     session: int = 0
-    response: List[Segment] = field(default_factory=list)
+    response: list[Segment] = field(default_factory=list)
     share_scope: str = ""
     deadline_us: int = 0
 
@@ -77,7 +77,7 @@ class Request:
         return d
 
     @staticmethod
-    def from_json(d: dict) -> "Request":
+    def from_json(d: dict) -> Request:
         if d.get("priority", "interactive") not in PRIORITIES + ("background",):
             raise ValueError(f"unknown priority {d.get('priority')!r}")
         return Request(
@@ -104,8 +104,8 @@ def write_trace(path: str | Path, requests: Iterable[Request]) -> int:
     return n
 
 
-def read_trace(path: str | Path) -> List[Request]:
-    out: List[Request] = []
+def read_trace(path: str | Path) -> list[Request]:
+    out: list[Request] = []
     with open(path, encoding="utf-8") as f:
         for lineno, line in enumerate(f, 1):
             s = line.strip()

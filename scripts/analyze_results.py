@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Summarize and plot a results or comparison document. Example:
 
-    scripts/analyze_results.py results/comparison.json --out-dir results/plots
+scripts/analyze_results.py results/comparison.json --out-dir results/plots
 """
+
 import sys
 from pathlib import Path
 
