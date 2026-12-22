@@ -34,7 +34,7 @@ struct Request {
     std::vector<Segment> prompt;
     std::vector<Segment> response;  ///< generated tokens (cacheable for multi-turn reuse)
     uint32_t output_tokens = 0;
-    SimTimeUs deadline_us = 0;      ///< relative latency target (0 = none)
+    SimTimeUs deadline_us = 0;  ///< relative latency target (0 = none)
     std::vector<ContentRef> content_refs;
 
     [[nodiscard]] uint64_t prompt_tokens() const;

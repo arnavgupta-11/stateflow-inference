@@ -3,14 +3,14 @@
 // the same trace on every platform and standard library.
 #include <algorithm>
 #include <cmath>
-#include <optional>
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <stdexcept>
-#include <string_view>
-#include <vector>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 #include "stateflow/hash.hpp"
 #include "stateflow/trace.hpp"
@@ -44,8 +44,10 @@ std::optional<WorkloadPattern> pattern_from_string(std::string_view s) {
 
 WorkloadSpec WorkloadSpec::from_json(const json::Value& v, uint64_t default_seed) {
     WorkloadSpec s;
-    if (auto p = pattern_from_string(v.get_string("pattern", "shared_prefix"))) s.pattern = *p;
-    else throw std::runtime_error("workload.pattern: unknown pattern '" + v.get_string("pattern") + "'");
+    if (auto p = pattern_from_string(v.get_string("pattern", "shared_prefix")))
+        s.pattern = *p;
+    else
+        throw std::runtime_error("workload.pattern: unknown pattern '" + v.get_string("pattern") + "'");
     s.seed = static_cast<uint64_t>(v.get_int("seed", static_cast<int64_t>(default_seed)));
     s.request_count = static_cast<uint32_t>(v.get_int("request_count", s.request_count));
     s.arrival = v.get_string("arrival_distribution", s.arrival);
@@ -144,7 +146,9 @@ uint32_t uniform_u32(Rng& rng, uint32_t lo, uint32_t hi) {
     return static_cast<uint32_t>(rng.uniform_int(lo, std::max(lo, hi)));
 }
 
-uint64_t content_seed(uint64_t base, uint64_t kind, uint64_t id) { return mix64(base ^ mix64(kind * 1000003 + id)); }
+uint64_t content_seed(uint64_t base, uint64_t kind, uint64_t id) {
+    return mix64(base ^ mix64(kind * 1000003 + id));
+}
 
 struct Builder {
     const WorkloadSpec& s;

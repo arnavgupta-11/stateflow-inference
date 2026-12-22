@@ -30,7 +30,7 @@ enum class CacheStatus : uint8_t {
     Ok,
     AlreadyPresent,
     NotFound,
-    Busy,              ///< pinned or already transferring
+    Busy,  ///< pinned or already transferring
     NoCapacity,
     SourceReadFailed,
     DestWriteFailed,
@@ -44,9 +44,9 @@ struct CacheManagerConfig {
     WorkerId worker{0};
     EvictionPolicyKind eviction = EvictionPolicyKind::LRU;
     EvictionParams eviction_params;
-    bool verify_checksums = true;       ///< validate on every read and after every write
-    bool allow_offload = true;          ///< demote to slower tiers instead of evicting
-    double recompute_us_per_token = 50; ///< used by cost-aware eviction scores
+    bool verify_checksums = true;                  ///< validate on every read and after every write
+    bool allow_offload = true;                     ///< demote to slower tiers instead of evicting
+    double recompute_us_per_token = 50;            ///< used by cost-aware eviction scores
     double recompute_attn_us_per_token2 = 0.0004;  ///< attention term of the recompute estimate
 };
 
@@ -68,12 +68,12 @@ struct BlockView {
 /// Cost and side effects of a cache operation.
 struct OpReport {
     CacheStatus status = CacheStatus::Ok;
-    TierId tier = TierId::HBM;       ///< final tier of the block
-    uint32_t demotions = 0;          ///< cascaded demotions performed to make room
-    uint32_t evictions = 0;          ///< blocks dropped entirely to make room
+    TierId tier = TierId::HBM;  ///< final tier of the block
+    uint32_t demotions = 0;     ///< cascaded demotions performed to make room
+    uint32_t evictions = 0;     ///< blocks dropped entirely to make room
     uint64_t logical_bytes_moved = 0;
-    double modeled_us = 0;           ///< modeled data-movement time (all moves)
-    uint64_t measured_ns = 0;        ///< real wall-clock tier I/O time
+    double modeled_us = 0;     ///< modeled data-movement time (all moves)
+    uint64_t measured_ns = 0;  ///< real wall-clock tier I/O time
 };
 
 struct CacheCounters {
@@ -106,7 +106,7 @@ struct SnapshotEntry {
 
 struct CacheSnapshot {
     WorkerId worker{0};
-    uint64_t sequence = 0;     ///< last event sequence reflected in the snapshot
+    uint64_t sequence = 0;  ///< last event sequence reflected in the snapshot
     uint64_t generation = 0;
     std::vector<SnapshotEntry> blocks;
 };
@@ -132,7 +132,8 @@ public:
     /// model digest matches. Records hits for the matched blocks.
     std::size_t longest_prefix(std::span<const BlockHash> chain, const BlockHash& model_digest);
     /// As above, without recording an access.
-    [[nodiscard]] std::size_t peek_longest_prefix(std::span<const BlockHash> chain, const BlockHash& model_digest) const;
+    [[nodiscard]] std::size_t peek_longest_prefix(std::span<const BlockHash> chain,
+                                                  const BlockHash& model_digest) const;
 
     void touch(const BlockHash& h, SimTimeUs now);
     bool pin(const BlockHash& h);

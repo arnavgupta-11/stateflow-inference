@@ -16,7 +16,9 @@ std::string fmt(double v, int prec = 2) {
     return buf;
 }
 
-std::string pct(double v) { return fmt(v * 100.0, 1) + "%"; }
+std::string pct(double v) {
+    return fmt(v * 100.0, 1) + "%";
+}
 
 std::string human_bytes(double b) {
     const char* units[] = {"B", "KiB", "MiB", "GiB", "TiB"};
@@ -88,9 +90,9 @@ std::string render_report_markdown(const json::Value& r) {
       << fmt(at(r, {"modeled", "makespan_s"})) << " s; completed " << str_at(r, {"modeled", "completed"})
       << ", rejected " << str_at(r, {"modeled", "rejected"}) << "\n";
     o << "- Deadline attainment (interactive TTFT targets): " << pct(at(r, {"modeled", "deadline_attainment"})) << "\n";
-    o << "- Prefill compute: " << fmt(at(r, {"modeled", "prefill_compute_s"})) << " s; avoided by reuse: "
-      << fmt(at(r, {"modeled", "prefill_compute_avoided_s"})) << " s; spent on retrieval: "
-      << fmt(at(r, {"modeled", "retrieval_time_s"})) << " s\n\n";
+    o << "- Prefill compute: " << fmt(at(r, {"modeled", "prefill_compute_s"}))
+      << " s; avoided by reuse: " << fmt(at(r, {"modeled", "prefill_compute_avoided_s"}))
+      << " s; spent on retrieval: " << fmt(at(r, {"modeled", "retrieval_time_s"})) << " s\n\n";
 
     o << "## Cache\n\n| Metric | Value |\n|---|---:|\n";
     o << "| Request prefix hit rate | " << pct(at(r, {"cache", "request_prefix_hit_rate"})) << " |\n";
@@ -126,14 +128,15 @@ std::string render_report_markdown(const json::Value& r) {
     o << "- Reconciliations: " << str_at(r, {"index", "reconciliations"}) << " (repaired "
       << str_at(r, {"index", "reconcile_added"}) << " missing, " << str_at(r, {"index", "reconcile_removed"})
       << " phantom, " << str_at(r, {"index", "reconcile_changed"}) << " moved)\n";
-    o << "- Final index divergence from authoritative cache state: " << str_at(r, {"index", "final_divergence"}) << "\n";
-    o << "- Worker failures: " << str_at(r, {"faults", "worker_failures"}) << ", re-dispatched requests: "
-      << str_at(r, {"faults", "redispatched_requests"}) << ", P2P failures: " << str_at(r, {"faults", "p2p_failures"})
-      << "\n\n";
+    o << "- Final index divergence from authoritative cache state: " << str_at(r, {"index", "final_divergence"})
+      << "\n";
+    o << "- Worker failures: " << str_at(r, {"faults", "worker_failures"})
+      << ", re-dispatched requests: " << str_at(r, {"faults", "redispatched_requests"})
+      << ", P2P failures: " << str_at(r, {"faults", "p2p_failures"}) << "\n\n";
 
     o << "## Measured on this machine\n\n";
-    o << "- Wall time: " << fmt(at(r, {"measured", "wall_time_s"}), 3) << " s; peak RSS: "
-      << fmt(at(r, {"measured", "peak_rss_mb"}), 1) << " MiB\n";
+    o << "- Wall time: " << fmt(at(r, {"measured", "wall_time_s"}), 3)
+      << " s; peak RSS: " << fmt(at(r, {"measured", "peak_rss_mb"}), 1) << " MiB\n";
     o << "- Scheduler decision: mean " << fmt(at(r, {"measured", "scheduler_decision_us", "mean"}), 2) << " us, p99 "
       << fmt(at(r, {"measured", "scheduler_decision_us", "p99"}), 2) << " us\n";
     o << "- Prefix index query: mean " << fmt(at(r, {"measured", "index_query_us", "mean"}), 2) << " us, p99 "
@@ -148,19 +151,20 @@ std::string render_comparison_markdown(const json::Value& cmp) {
     o << "# StateFlow policy comparison: " << cmp.get_string("name") << "\n\n";
     o << "> All latency and throughput figures are **modeled** (simulated time, configured costs). "
          "Decision overhead is **measured** wall-clock.\n\n";
-    o << "| Policy | TTFT p50 (ms) | TTFT p95 (ms) | TTFT p99 (ms) | E2E p95 (ms) | Token hit | Req hit | Peer tokens | "
+    o << "| Policy | TTFT p50 (ms) | TTFT p95 (ms) | TTFT p99 (ms) | E2E p95 (ms) | Token hit | Req hit | Peer tokens "
+         "| "
          "Evictions | Load CV | Util max | Rejected | Decision us (measured) |\n";
     o << "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n";
     if (const auto* runs = cmp.find("runs")) {
         for (const auto& r : runs->as_array()) {
             o << "| " << run_label(r) << " | " << fmt(at(r, {"modeled", "ttft_ms", "p50"})) << " | "
-              << fmt(at(r, {"modeled", "ttft_ms", "p95"})) << " | " << fmt(at(r, {"modeled", "ttft_ms", "p99"})) << " | "
-              << fmt(at(r, {"modeled", "e2e_ms", "p95"})) << " | " << pct(at(r, {"cache", "token_hit_rate"})) << " | "
-              << pct(at(r, {"cache", "request_prefix_hit_rate"})) << " | " << str_at(r, {"cache", "reused_tokens_peer"})
-              << " | " << str_at(r, {"cache", "evictions"}) << " | " << fmt(at(r, {"modeled", "scheduling", "load_cv"}), 3)
-              << " | " << pct(at(r, {"modeled", "scheduling", "utilization_max"})) << " | "
-              << str_at(r, {"modeled", "rejected"}) << " | "
-              << fmt(at(r, {"measured", "scheduler_decision_us", "mean"}), 2) << " |\n";
+              << fmt(at(r, {"modeled", "ttft_ms", "p95"})) << " | " << fmt(at(r, {"modeled", "ttft_ms", "p99"}))
+              << " | " << fmt(at(r, {"modeled", "e2e_ms", "p95"})) << " | " << pct(at(r, {"cache", "token_hit_rate"}))
+              << " | " << pct(at(r, {"cache", "request_prefix_hit_rate"})) << " | "
+              << str_at(r, {"cache", "reused_tokens_peer"}) << " | " << str_at(r, {"cache", "evictions"}) << " | "
+              << fmt(at(r, {"modeled", "scheduling", "load_cv"}), 3) << " | "
+              << pct(at(r, {"modeled", "scheduling", "utilization_max"})) << " | " << str_at(r, {"modeled", "rejected"})
+              << " | " << fmt(at(r, {"measured", "scheduler_decision_us", "mean"}), 2) << " |\n";
         }
     }
     return o.str();
@@ -171,7 +175,8 @@ std::string render_tier_benchmark_markdown(const json::Value& b) {
     o << "# StateFlow tier benchmark (measured)\n\n";
     o << "Real operations on this machine: host-memory buffers and filesystem files. Simulated tiers are excluded "
          "because their costs are configured, not measured.\n\n";
-    o << "| Tier | Payload | Ops | Put p50 (us) | Put p99 (us) | Get p50 (us) | Get p99 (us) | Write MB/s | Read MB/s |\n";
+    o << "| Tier | Payload | Ops | Put p50 (us) | Put p99 (us) | Get p50 (us) | Get p99 (us) | Write MB/s | Read MB/s "
+         "|\n";
     o << "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n";
     if (const auto* rs = b.find("results"))
         for (const auto& r : rs->as_array())
@@ -183,9 +188,8 @@ std::string render_tier_benchmark_markdown(const json::Value& b) {
     if (const auto* a = b.find("async_demotion")) {
         o << "\nAsync transfer engine (" << fmt(a->get_double("threads"), 0) << " threads): demoted "
           << fmt(a->get_double("blocks"), 0) << " blocks of " << human_bytes(a->get_double("payload_bytes"))
-          << " host -> disk in " << fmt(a->get_double("wall_ms"), 1) << " ms ("
-          << fmt(a->get_double("blocks_per_s"), 0) << " blocks/s), coalesced duplicates: "
-          << fmt(a->get_double("coalesced"), 0) << ".\n";
+          << " host -> disk in " << fmt(a->get_double("wall_ms"), 1) << " ms (" << fmt(a->get_double("blocks_per_s"), 0)
+          << " blocks/s), coalesced duplicates: " << fmt(a->get_double("coalesced"), 0) << ".\n";
     }
     return o.str();
 }

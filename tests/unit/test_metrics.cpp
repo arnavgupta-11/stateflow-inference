@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <gtest/gtest.h>
-#include <vector>
+
 #include <string>
+#include <vector>
 
 #include "stateflow/metrics.hpp"
 #include "stateflow/report.hpp"
@@ -36,7 +37,8 @@ TEST(Metrics, SummaryJsonScales) {
 }
 
 TEST(Report, RendersEveryDocumentShape) {
-    json::Value results = json::parse(R"({"name": "x", "modeled": {"ttft_ms": {"p50": 1.5}}, "cache": {"token_hit_rate": 0.5}})");
+    json::Value results =
+        json::parse(R"({"name": "x", "modeled": {"ttft_ms": {"p50": 1.5}}, "cache": {"token_hit_rate": 0.5}})");
     auto md = render_markdown(results);
     EXPECT_NE(md.find("# StateFlow simulation report: x"), std::string::npos);
     EXPECT_NE(md.find("50.0%"), std::string::npos);

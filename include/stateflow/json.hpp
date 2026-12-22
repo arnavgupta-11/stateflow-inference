@@ -2,11 +2,11 @@
 // Minimal JSON value, parser and serializer (no external dependency).
 #pragma once
 
-#include <map>
-#include <optional>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -85,8 +85,7 @@ public:
 
 private:
     void dump_to(std::string& out, int indent, int depth) const;
-    std::variant<std::monostate, bool, int64_t, double, std::string, std::shared_ptr<Array>,
-                 std::shared_ptr<Object>>
+    std::variant<std::monostate, bool, int64_t, double, std::string, std::shared_ptr<Array>, std::shared_ptr<Object>>
         v_;
 };
 

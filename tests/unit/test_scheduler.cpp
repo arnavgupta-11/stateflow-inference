@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <cstdint>
-#include <cstddef>
-#include <algorithm>
 #include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <vector>
 
 #include "stateflow/scheduler.hpp"
@@ -205,18 +206,18 @@ TEST(Scheduler, FullQueuesAndDecodeWorkersAreIneligible) {
     Fixture f;
     f.workers[0].queue_length = f.workers[0].queue_capacity;
     f.workers[1].role = WorkerRole::Decode;
-    for (auto k : {SchedulerPolicyKind::RoundRobin, SchedulerPolicyKind::LeastQueued,
-                   SchedulerPolicyKind::LongestPrefix, SchedulerPolicyKind::CacheAffinity,
-                   SchedulerPolicyKind::Adaptive})
+    for (auto k :
+         {SchedulerPolicyKind::RoundRobin, SchedulerPolicyKind::LeastQueued, SchedulerPolicyKind::LongestPrefix,
+          SchedulerPolicyKind::CacheAffinity, SchedulerPolicyKind::Adaptive})
         EXPECT_EQ(run(k, f).worker, WorkerId(2));
     f.workers[2].alive = false;
     EXPECT_FALSE(run(SchedulerPolicyKind::Adaptive, f).admitted);
 }
 
 TEST(Scheduler, PolicyNames) {
-    for (auto k : {SchedulerPolicyKind::RoundRobin, SchedulerPolicyKind::LeastQueued,
-                   SchedulerPolicyKind::LongestPrefix, SchedulerPolicyKind::CacheAffinity,
-                   SchedulerPolicyKind::Adaptive})
+    for (auto k :
+         {SchedulerPolicyKind::RoundRobin, SchedulerPolicyKind::LeastQueued, SchedulerPolicyKind::LongestPrefix,
+          SchedulerPolicyKind::CacheAffinity, SchedulerPolicyKind::Adaptive})
         EXPECT_EQ(*scheduler_policy_from_string(to_string(k)), k);
     EXPECT_FALSE(scheduler_policy_from_string("magic").has_value());
 }

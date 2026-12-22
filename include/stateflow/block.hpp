@@ -15,15 +15,15 @@ namespace stateflow {
 
 /// Explicit block lifecycle (see docs/architecture.md, "Block lifecycle").
 enum class BlockLifecycle : uint8_t {
-    Created,         ///< metadata exists, payload not yet stored
-    Resident,        ///< stored and available in `tier`
-    Demoting,        ///< moving to a slower tier; source copy still valid
-    Promoting,       ///< moving to a faster tier; source copy still valid
-    TransferFailed,  ///< last move failed; source copy retained (transient)
-    ChecksumFailed,  ///< payload failed validation; block unusable
-    PendingDeletion, ///< deletion requested while busy; removed when idle
-    Evicted,         ///< removed from every tier
-    Recovering,      ///< being restored from another verified copy
+    Created,          ///< metadata exists, payload not yet stored
+    Resident,         ///< stored and available in `tier`
+    Demoting,         ///< moving to a slower tier; source copy still valid
+    Promoting,        ///< moving to a faster tier; source copy still valid
+    TransferFailed,   ///< last move failed; source copy retained (transient)
+    ChecksumFailed,   ///< payload failed validation; block unusable
+    PendingDeletion,  ///< deletion requested while busy; removed when idle
+    Evicted,          ///< removed from every tier
+    Recovering,       ///< being restored from another verified copy
 };
 const char* to_string(BlockLifecycle s);
 
@@ -31,13 +31,13 @@ const char* to_string(BlockLifecycle s);
 std::string describe_state(BlockLifecycle s, TierId tier, TierId target);
 
 struct KVBlockMetadata {
-    BlockHash hash;           ///< chained content hash == block id
-    BlockHash parent;         ///< empty for the first block of a chain
-    BlockHash model_digest;   ///< ModelFingerprint::digest()
-    std::string tenant_id;    ///< namespace the block belongs to
+    BlockHash hash;          ///< chained content hash == block id
+    BlockHash parent;        ///< empty for the first block of a chain
+    BlockHash model_digest;  ///< ModelFingerprint::digest()
+    std::string tenant_id;   ///< namespace the block belongs to
     uint64_t session_id = 0;
 
-    uint32_t depth = 0;       ///< index of the block within its chain
+    uint32_t depth = 0;  ///< index of the block within its chain
     uint64_t token_start = 0;
     uint32_t token_count = 0;
     uint64_t payload_bytes = 0;  ///< logical KV size (used for capacity)
@@ -45,7 +45,7 @@ struct KVBlockMetadata {
     std::string layout = "paged_nhd";
 
     WorkerId owner = kNoWorker;
-    uint32_t checksum = 0;    ///< CRC-32C of the materialized payload
+    uint32_t checksum = 0;  ///< CRC-32C of the materialized payload
 
     SimTimeUs created_at = 0;
     SimTimeUs last_accessed_at = 0;

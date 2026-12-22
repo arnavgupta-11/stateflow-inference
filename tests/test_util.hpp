@@ -3,8 +3,8 @@
 #pragma once
 
 #include <atomic>
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -68,7 +68,9 @@ inline std::unique_ptr<CacheManager> make_cache(const fs::path& dir, uint64_t hb
     return std::make_unique<CacheManager>(cfg, std::move(tiers), sink);
 }
 
-inline BlockHash H(uint64_t i) { return BlockHash{0xABCD, i}; }
+inline BlockHash H(uint64_t i) {
+    return BlockHash{0xABCD, i};
+}
 
 inline KVBlockMetadata meta(const BlockHash& h, const BlockHash& parent = {}, uint32_t depth = 0,
                             const std::string& tenant = "t0") {
@@ -84,7 +86,9 @@ inline KVBlockMetadata meta(const BlockHash& h, const BlockHash& parent = {}, ui
     return m;
 }
 
-inline std::vector<std::byte> payload(const BlockHash& h, std::size_t n = 256) { return make_synthetic_payload(h, n); }
+inline std::vector<std::byte> payload(const BlockHash& h, std::size_t n = 256) {
+    return make_synthetic_payload(h, n);
+}
 
 /// Insert a chain H(base) -> H(base+1) -> ... of n blocks.
 inline std::vector<BlockHash> insert_chain(CacheManager& c, uint64_t base, std::size_t n, SimTimeUs now = 0,

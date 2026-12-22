@@ -55,10 +55,10 @@ struct WorkerView {
     WorkerId id{0};
     WorkerRole role = WorkerRole::Unified;
     bool alive = true;
-    std::size_t queue_length = 0;      ///< waiting + running
+    std::size_t queue_length = 0;  ///< waiting + running
     std::size_t queue_capacity = 64;
-    double est_queue_delay_us = 0;     ///< estimated wait before a new request starts
-    double link_delay_us = 0;          ///< current network transfer queue at this worker
+    double est_queue_delay_us = 0;          ///< estimated wait before a new request starts
+    double link_delay_us = 0;               ///< current network transfer queue at this worker
     uint64_t fast_free_bytes = UINT64_MAX;  ///< free space in the worker's fastest tier
 };
 
