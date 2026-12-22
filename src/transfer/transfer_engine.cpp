@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/transfer_engine.hpp"
+
+#include <algorithm>
+#include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <mutex>
 #include <optional>
-#include <cstdint>
 #include <utility>
-#include <chrono>
-#include <algorithm>
 #include <vector>
 
 namespace stateflow {
@@ -16,7 +17,9 @@ TransferEngine::TransferEngine(std::size_t threads, std::size_t max_queue) : max
     for (std::size_t i = 0; i < threads; ++i) threads_.emplace_back([this] { run(); });
 }
 
-TransferEngine::~TransferEngine() { shutdown(); }
+TransferEngine::~TransferEngine() {
+    shutdown();
+}
 
 void TransferEngine::shutdown() {
     {
@@ -119,8 +122,10 @@ void TransferEngine::run() {
             std::lock_guard lk(mu_);
             running_callbacks_.erase(p.id);
             inflight_.erase(Key{p.task.cache, p.task.hash, p.task.to});
-            if (rep.status == CacheStatus::Ok) ++stats_.completed;
-            else ++stats_.failed;
+            if (rep.status == CacheStatus::Ok)
+                ++stats_.completed;
+            else
+                ++stats_.failed;
         }
         for (auto& cb : callbacks)
             if (cb) cb(p.id, rep);

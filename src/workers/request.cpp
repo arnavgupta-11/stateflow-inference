@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/request.hpp"
 
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
 #include <stdexcept>
-#include <vector>
 #include <utility>
+#include <vector>
 
 #include "stateflow/hash.hpp"
 
@@ -54,7 +54,9 @@ uint32_t checked_u32(const json::Value& v, const char* what, int64_t max) {
     return static_cast<uint32_t>(x);
 }
 
-uint32_t token_id(const json::Value& t) { return checked_u32(t, "token id", UINT32_MAX); }
+uint32_t token_id(const json::Value& t) {
+    return checked_u32(t, "token id", UINT32_MAX);
+}
 
 json::Value segments_to_json(const std::vector<Segment>& segs) {
     json::Value arr{json::Array{}};
@@ -133,8 +135,10 @@ Request Request::from_json(const json::Value& v) {
         r.prompt = segments_from_json(v.find("prompt"));
     }
     r.response = segments_from_json(v.find("response"));
-    if (const auto* out = v.find("output_tokens")) r.output_tokens = checked_u32(*out, "output_tokens", kMaxSegmentTokens);
-    else r.output_tokens = static_cast<uint32_t>(r.response_tokens());
+    if (const auto* out = v.find("output_tokens"))
+        r.output_tokens = checked_u32(*out, "output_tokens", kMaxSegmentTokens);
+    else
+        r.output_tokens = static_cast<uint32_t>(r.response_tokens());
     r.deadline_us = v.get_int("deadline_us");
     if (const auto* refs = v.find("content_refs")) {
         for (const auto& e : refs->as_array())

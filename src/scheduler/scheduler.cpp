@@ -5,12 +5,12 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <memory>
 #include <optional>
-#include <string_view>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 #include <vector>
-#include <memory>
 
 namespace stateflow {
 
@@ -29,7 +29,8 @@ std::optional<SchedulerPolicyKind> scheduler_policy_from_string(std::string_view
     if (s == "round_robin" || s == "rr") return SchedulerPolicyKind::RoundRobin;
     if (s == "least_queued" || s == "least_queue" || s == "least_loaded") return SchedulerPolicyKind::LeastQueued;
     if (s == "prefix" || s == "longest_prefix" || s == "prefix_affinity") return SchedulerPolicyKind::LongestPrefix;
-    if (s == "affinity" || s == "cache_affinity" || s == "affinity_load_penalty") return SchedulerPolicyKind::CacheAffinity;
+    if (s == "affinity" || s == "cache_affinity" || s == "affinity_load_penalty")
+        return SchedulerPolicyKind::CacheAffinity;
     if (s == "adaptive" || s == "cost_aware") return SchedulerPolicyKind::Adaptive;
     return std::nullopt;
 }
@@ -45,14 +46,17 @@ const char* to_string(ReuseStrategy s) {
 
 SchedulerConfig SchedulerConfig::from_json(const json::Value& v) {
     SchedulerConfig c;
-    if (auto p = scheduler_policy_from_string(v.get_string("policy", "adaptive"))) c.policy = *p;
-    else throw std::runtime_error("scheduler.policy: unknown policy '" + v.get_string("policy") + "'");
+    if (auto p = scheduler_policy_from_string(v.get_string("policy", "adaptive")))
+        c.policy = *p;
+    else
+        throw std::runtime_error("scheduler.policy: unknown policy '" + v.get_string("policy") + "'");
     c.consider_prefix_match = v.get_bool("consider_prefix_match", c.consider_prefix_match);
     c.consider_queue_delay = v.get_bool("consider_queue_delay", c.consider_queue_delay);
     c.consider_transfer_cost = v.get_bool("consider_transfer_cost", c.consider_transfer_cost);
     c.allow_peer_pull = v.get_bool("allow_peer_pull", c.allow_peer_pull);
     c.load_penalty_tokens = v.get_double("load_penalty_tokens", c.load_penalty_tokens);
-    c.affinity_max_queue = static_cast<std::size_t>(v.get_int("affinity_max_queue", static_cast<int64_t>(c.affinity_max_queue)));
+    c.affinity_max_queue =
+        static_cast<std::size_t>(v.get_int("affinity_max_queue", static_cast<int64_t>(c.affinity_max_queue)));
     c.transfer_cost_bias = v.get_double("transfer_cost_bias", c.transfer_cost_bias);
     c.admission_control = v.get_bool("admission_control", c.admission_control);
     if (const auto* m = v.find("max_queue_delay_us")) {
@@ -107,8 +111,10 @@ void Scheduler::estimate_local(const SchedulingContext& ctx, const WorkerView& w
     std::vector<TierId> tiers = m ? m->tiers : std::vector<TierId>{};
     d.local_blocks = tiers.size();
     double retrieval = 0;
-    for (auto t : tiers) retrieval += ctx.tier_costs->restore_us(t, ctx.block_bytes) + ctx.compute->cache_integration_us_per_block;
-    const uint64_t reused = std::min<uint64_t>(ctx.prompt_tokens, d.local_blocks * static_cast<uint64_t>(ctx.block_tokens));
+    for (auto t : tiers)
+        retrieval += ctx.tier_costs->restore_us(t, ctx.block_bytes) + ctx.compute->cache_integration_us_per_block;
+    const uint64_t reused =
+        std::min<uint64_t>(ctx.prompt_tokens, d.local_blocks * static_cast<uint64_t>(ctx.block_tokens));
     d.est_retrieval_us = retrieval;
     d.est_prefill_us = ctx.compute->prefill_us(ctx.prompt_tokens - reused, reused);
     d.est_total_us = d.est_queue_us + d.est_retrieval_us + d.est_prefill_us;
@@ -261,11 +267,13 @@ public:
 
             std::vector<double> costs;
             costs.reserve(ctx.chain.size());
-            for (auto t : local_tiers) costs.push_back(cost_of(ctx, bias * ctx.tier_costs->restore_us(t, ctx.block_bytes)));
+            for (auto t : local_tiers)
+                costs.push_back(cost_of(ctx, bias * ctx.tier_costs->restore_us(t, ctx.block_bytes)));
             // Every block that enters the fastest tier (restored, pulled or newly
             // computed) must find room there; only reused blocks already resident
             // avoid it. This term separates workers, not reuse strategies.
-            const std::size_t total_blocks = ctx.block_tokens ? static_cast<std::size_t>(ctx.prompt_tokens / ctx.block_tokens) : 0;
+            const std::size_t total_blocks =
+                ctx.block_tokens ? static_cast<std::size_t>(ctx.prompt_tokens / ctx.block_tokens) : 0;
             auto displacement = [&](std::size_t reused_blocks) {
                 std::size_t resident = 0;
                 for (std::size_t i = 0; i < std::min(reused_blocks, local_tiers.size()); ++i)
@@ -313,8 +321,9 @@ public:
                 }
             }
             if (cand.est_total_us < best_total ||
-                (cand.est_total_us == best_total && (cand.est_queue_us < best.est_queue_us ||
-                                                     (cand.est_queue_us == best.est_queue_us && cand.worker < best.worker)))) {
+                (cand.est_total_us == best_total &&
+                 (cand.est_queue_us < best.est_queue_us ||
+                  (cand.est_queue_us == best.est_queue_us && cand.worker < best.worker)))) {
                 best = cand;
                 best.admitted = true;
                 best_total = cand.est_total_us;

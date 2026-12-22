@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Concurrency tests (spec section 17). Run these under ThreadSanitizer in CI.
-#include <functional>
-#include <cstdint>
-#include <cstddef>
-#include <chrono>
 #include <gtest/gtest.h>
 
 #include <algorithm>
 #include <atomic>
-#include <mutex>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <memory>
+#include <mutex>
 #include <random>
 #include <thread>
 #include <vector>
@@ -179,7 +179,8 @@ TEST(Concurrency, SimultaneousLookupsAndEventUpdatesConverge) {
     EventBus bus;
     bus.subscribe([&](const CacheEvent& e) { idx.apply(e); });
     std::vector<std::unique_ptr<CacheManager>> caches;
-    for (uint32_t w = 0; w < 4; ++w) caches.push_back(make_cache(d.path, 8, 8, 16, &bus, EvictionPolicyKind::LRU, WorkerId(w)));
+    for (uint32_t w = 0; w < 4; ++w)
+        caches.push_back(make_cache(d.path, 8, 8, 16, &bus, EvictionPolicyKind::LRU, WorkerId(w)));
     std::atomic<bool> stop{false};
     std::thread reader([&] {
         std::vector<BlockHash> chain;
@@ -191,9 +192,12 @@ TEST(Concurrency, SimultaneousLookupsAndEventUpdatesConverge) {
         Rng rng(static_cast<uint64_t>(w) + 11);
         for (int i = 0; i < 300; ++i) {
             uint64_t k = static_cast<uint64_t>(rng.uniform_int(1, 40));
-            if (rng.bernoulli(0.7)) c.insert(meta(H(k)), payload(H(k)), i);
-            else if (rng.bernoulli(0.5)) c.promote(H(k), i);
-            else c.remove(H(k));
+            if (rng.bernoulli(0.7))
+                c.insert(meta(H(k)), payload(H(k)), i);
+            else if (rng.bernoulli(0.5))
+                c.promote(H(k), i);
+            else
+                c.remove(H(k));
         }
     });
     stop = true;
@@ -208,9 +212,12 @@ TEST(Concurrency, StaleAndReorderedEventDeliveryConverges) {
     Rng rng(99);
     for (int i = 0; i < 300; ++i) {
         uint64_t k = static_cast<uint64_t>(rng.uniform_int(1, 30));
-        if (rng.bernoulli(0.6)) c->insert(meta(H(k)), payload(H(k)), i);
-        else if (rng.bernoulli(0.5)) c->promote(H(k), i);
-        else c->remove(H(k));
+        if (rng.bernoulli(0.6))
+            c->insert(meta(H(k)), payload(H(k)), i);
+        else if (rng.bernoulli(0.5))
+            c->promote(H(k), i);
+        else
+            c->remove(H(k));
     }
     auto events = rec.events();
     std::mt19937_64 g(5);

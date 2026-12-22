@@ -83,8 +83,10 @@ Args parse_args(int argc, char** argv, int start) {
             } else {
                 throw std::runtime_error("missing value for " + s);
             }
-            if (s == "--set") a.sets.push_back(val);
-            else a.opts[s] = val;
+            if (s == "--set")
+                a.sets.push_back(val);
+            else
+                a.opts[s] = val;
         } else {
             a.positional.push_back(s);
         }
@@ -141,12 +143,13 @@ void print_brief(const json::Value& r) {
         }
         return c->is_number() ? c->as_double() : 0.0;
     };
-    std::printf("%-28s ttft p50 %8.2f ms  p95 %8.2f ms  p99 %8.2f ms | token hit %5.1f%% | evictions %6.0f | "
-                "rejected %4.0f | wall %.2fs\n",
-                (r.get_string("preset").empty() ? r.get_string("name") : r.get_string("preset")).c_str(),
-                g({"modeled", "ttft_ms", "p50"}), g({"modeled", "ttft_ms", "p95"}), g({"modeled", "ttft_ms", "p99"}),
-                100.0 * g({"cache", "token_hit_rate"}), g({"cache", "evictions"}), g({"modeled", "rejected"}),
-                g({"measured", "wall_time_s"}));
+    std::printf(
+        "%-28s ttft p50 %8.2f ms  p95 %8.2f ms  p99 %8.2f ms | token hit %5.1f%% | evictions %6.0f | "
+        "rejected %4.0f | wall %.2fs\n",
+        (r.get_string("preset").empty() ? r.get_string("name") : r.get_string("preset")).c_str(),
+        g({"modeled", "ttft_ms", "p50"}), g({"modeled", "ttft_ms", "p95"}), g({"modeled", "ttft_ms", "p99"}),
+        100.0 * g({"cache", "token_hit_rate"}), g({"cache", "evictions"}), g({"modeled", "rejected"}),
+        g({"measured", "wall_time_s"}));
 }
 
 SimulationResult run_config(const json::Value& cfg_json, const std::string& base_dir,
@@ -179,8 +182,10 @@ int finish_run(const Args& a, const SimulationResult& res) {
     if (a.has("--requests-csv")) write_requests_csv(a.get("--requests-csv"), res.requests);
     if (a.has("--state")) json::write_file(a.get("--state"), res.final_state);
     if (!a.has("--quiet")) {
-        if (a.has("--out") || a.has("--report")) print_brief(res.results);
-        else std::cout << res.results.dump(2) << "\n";
+        if (a.has("--out") || a.has("--report"))
+            print_brief(res.results);
+        else
+            std::cout << res.results.dump(2) << "\n";
     }
     return 0;
 }
@@ -245,13 +250,16 @@ int cmd_report(const Args& a) {
     auto doc = json::parse_file(a.positional[0]);
     std::string fmt = a.get("--format", "markdown");
     std::string text = fmt == "json" ? doc.dump(2) + "\n" : render_markdown(doc);
-    if (a.has("--out")) write_text(a.get("--out"), text);
-    else std::cout << text;
+    if (a.has("--out"))
+        write_text(a.get("--out"), text);
+    else
+        std::cout << text;
     return 0;
 }
 
 int cmd_generate(const Args& a) {
-    if (a.positional.empty() || !a.has("--out")) throw std::runtime_error("generate: usage: generate <config> --out trace.jsonl");
+    if (a.positional.empty() || !a.has("--out"))
+        throw std::runtime_error("generate: usage: generate <config> --out trace.jsonl");
     auto cfg = SimulationConfig::from_json(load_config(a.positional[0], a.sets));
     auto reqs = load_requests(cfg, base_dir_of(a.positional[0]));
     write_trace(a.get("--out"), reqs);
@@ -273,7 +281,8 @@ const json::Value* find_block(const json::Value& state, const std::string& id, s
 }
 
 int cmd_inspect(const Args& a) {
-    if (a.positional.size() < 2) throw std::runtime_error("inspect: usage: inspect block <id> --state s.json | inspect model <config>");
+    if (a.positional.size() < 2)
+        throw std::runtime_error("inspect: usage: inspect block <id> --state s.json | inspect model <config>");
     if (a.positional[0] == "model") {
         auto cfg = SimulationConfig::from_json(load_config(a.positional[1], a.sets));
         auto j = cfg.model.to_json();
@@ -283,7 +292,8 @@ int cmd_inspect(const Args& a) {
         return 0;
     }
     if (a.positional[0] != "block") throw std::runtime_error("inspect: unknown target " + a.positional[0]);
-    if (!a.has("--state")) throw std::runtime_error("inspect block requires --state <state.json> (from simulate --state)");
+    if (!a.has("--state"))
+        throw std::runtime_error("inspect block requires --state <state.json> (from simulate --state)");
     auto state = json::parse_file(a.get("--state"));
     std::string worker;
     const json::Value* b = find_block(state, a.positional[1], &worker);
@@ -300,20 +310,22 @@ int cmd_inspect(const Args& a) {
 int cmd_cache_stats(const Args& a) {
     if (!a.has("--state")) throw std::runtime_error("cache-stats requires --state <state.json>");
     auto state = json::parse_file(a.get("--state"));
-    std::printf("%-12s %-8s %-18s %16s %16s %8s %8s\n", "worker", "tier", "kind", "capacity_bytes", "used_bytes", "util",
-                "blocks");
+    std::printf("%-12s %-8s %-18s %16s %16s %8s %8s\n", "worker", "tier", "kind", "capacity_bytes", "used_bytes",
+                "util", "blocks");
     for (const auto& w : state.as_array())
         for (const auto& t : w.find("tiers")->as_array()) {
             double cap = t.get_double("capacity_bytes"), used = t.get_double("used_bytes");
             std::printf("%-12s %-8s %-18s %16.0f %16.0f %7.1f%% %8lld\n", w.get_string("worker").c_str(),
-                        t.get_string("tier").c_str(), (t.get_string("kind") + (t.get_bool("modeled") ? " (modeled)" : "")).c_str(),
-                        cap, used, cap > 0 ? 100.0 * used / cap : 0.0, static_cast<long long>(t.get_int("blocks")));
+                        t.get_string("tier").c_str(),
+                        (t.get_string("kind") + (t.get_bool("modeled") ? " (modeled)" : "")).c_str(), cap, used,
+                        cap > 0 ? 100.0 * used / cap : 0.0, static_cast<long long>(t.get_int("blocks")));
         }
     return 0;
 }
 
 int cmd_benchmark(const Args& a) {
-    if (a.positional.empty() || a.positional[0] != "tiers") throw std::runtime_error("benchmark: only 'tiers' is supported");
+    if (a.positional.empty() || a.positional[0] != "tiers")
+        throw std::runtime_error("benchmark: only 'tiers' is supported");
     TierBenchmarkOptions opt;
     opt.directory = a.get("--dir");
     if (a.has("--ops")) opt.ops = std::stoul(a.get("--ops"));
@@ -339,13 +351,17 @@ int cmd_crossover(const Args& a) {
     for (const auto& t : cfg.tiers) {
         double r = table.restore_us(t.id, cfg.block_bytes()) + cfg.compute.cache_integration_us_per_block;
         auto x = restore_crossover_tokens(t.id, cfg.block_tokens, cfg.block_bytes(), table, cfg.compute);
-        auto show = [](const std::optional<uint64_t>& v) { return v ? std::to_string(*v) + " tokens" : std::string("never"); };
+        auto show = [](const std::optional<uint64_t>& v) {
+            return v ? std::to_string(*v) + " tokens" : std::string("never");
+        };
         std::printf("%-8s %11.2f GB/s %9.1f us %18.1f %24s\n", to_string(t.id), t.cost.bandwidth_bytes_per_s / 1e9,
                     t.cost.latency_us, r, show(x).c_str());
     }
     std::printf("\nRecomputing one block from scratch costs %.1f us (more with longer context).\n", prefill_block);
-    std::printf("Making room in a full HBM costs %.1f us/block for restored and recomputed blocks alike,\n"
-                "so it does not move the crossover.\n", table.displacement_us(cfg.block_bytes()));
+    std::printf(
+        "Making room in a full HBM costs %.1f us/block for restored and recomputed blocks alike,\n"
+        "so it does not move the crossover.\n",
+        table.displacement_us(cfg.block_bytes()));
     return 0;
 }
 
@@ -369,7 +385,8 @@ int cmd_journal(const Args& a) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc < 2 || std::string(argv[1]) == "help" || std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h") {
+    if (argc < 2 || std::string(argv[1]) == "help" || std::string(argv[1]) == "--help" ||
+        std::string(argv[1]) == "-h") {
         std::cout << kUsage;
         for (const auto& p : known_presets()) std::cout << p << " ";
         std::cout << "\n";
@@ -394,7 +411,8 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (cmd == "version" || cmd == "--version") {
-            std::cout << "stateflow " << STATEFLOW_VERSION << (EventJournal::sqlite_available() ? " (sqlite)" : "") << "\n";
+            std::cout << "stateflow " << STATEFLOW_VERSION << (EventJournal::sqlite_available() ? " (sqlite)" : "")
+                      << "\n";
             return 0;
         }
         std::fprintf(stderr, "unknown command '%s' (try 'stateflow help')\n", cmd.c_str());

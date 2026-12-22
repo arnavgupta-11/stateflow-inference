@@ -4,11 +4,11 @@
 // every reuse is re-validated against it before execution.
 #pragma once
 
-#include <string>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
 #include <span>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -20,16 +20,16 @@ namespace stateflow {
 struct BlockLocation {
     WorkerId worker{0};
     TierId tier = TierId::HBM;
-    bool available = true;     ///< false = tombstone (removed)
+    bool available = true;  ///< false = tombstone (removed)
     bool transferring = false;
-    uint64_t sequence = 0;     ///< sequence of the last applied event
+    uint64_t sequence = 0;  ///< sequence of the last applied event
 };
 
 struct WorkerPrefixMatch {
     WorkerId worker{0};
     std::size_t blocks = 0;
     uint64_t tokens = 0;
-    std::vector<TierId> tiers;   ///< tier of each matched block, in chain order
+    std::vector<TierId> tiers;  ///< tier of each matched block, in chain order
     bool any_transferring = false;
 };
 
@@ -49,7 +49,7 @@ struct PrefixQueryResult {
 
 struct IndexStats {
     uint64_t events_applied = 0;
-    uint64_t stale_dropped = 0;       ///< older sequence or generation
+    uint64_t stale_dropped = 0;  ///< older sequence or generation
     uint64_t dead_worker_dropped = 0;
     uint64_t generation_resyncs = 0;  ///< newer generation seen without CACHE_RESET
     uint64_t reconciliations = 0;
@@ -80,7 +80,7 @@ public:
 
     void clear();
     [[nodiscard]] IndexStats stats() const;
-    [[nodiscard]] std::size_t size() const;          ///< blocks with >= 1 live location
+    [[nodiscard]] std::size_t size() const;  ///< blocks with >= 1 live location
     [[nodiscard]] bool worker_alive(WorkerId w) const;
 
 private:

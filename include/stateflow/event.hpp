@@ -33,14 +33,14 @@ std::optional<EventType> event_type_from_string(const std::string& s);
 struct CacheEvent {
     EventType type = EventType::BlockCreated;
     WorkerId worker = kNoWorker;
-    BlockHash hash{};          ///< empty for worker-level events
+    BlockHash hash{};  ///< empty for worker-level events
     BlockHash parent{};
     BlockHash model_digest{};
     TierId tier = TierId::HBM;         ///< tier after the event
     TierId source_tier = TierId::HBM;  ///< tier before the event (moves)
     uint32_t token_count = 0;
-    uint64_t sequence = 0;     ///< per-worker monotonically increasing
-    uint64_t generation = 0;   ///< bumps when a worker's cache is reset
+    uint64_t sequence = 0;    ///< per-worker monotonically increasing
+    uint64_t generation = 0;  ///< bumps when a worker's cache is reset
     SimTimeUs timestamp = 0;
 };
 

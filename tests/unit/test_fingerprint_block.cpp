@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <cstdint>
-#include <cstddef>
 #include <gtest/gtest.h>
+
+#include <cstddef>
+#include <cstdint>
 #include <stdexcept>
 #include <vector>
 
@@ -183,7 +184,8 @@ TEST(Fingerprint, ZeroKvHeadsIsReportedNotACrash) {
     ASSERT_FALSE(errs.empty());
     EXPECT_NE(errs[0].find("num_kv_heads"), std::string::npos);
     EXPECT_FALSE(validate_config(json::parse(R"({"model": {"num_kv_heads": 0}, "workers": [{"id": "a"}],
-        "memory_tiers": [{"id": "hbm", "type": "simulated", "capacity_bytes": 1000}]})")).empty());
+        "memory_tiers": [{"id": "hbm", "type": "simulated", "capacity_bytes": 1000}]})"))
+                     .empty());
 }
 
 TEST(Request, MalformedSegmentsAreRejectedNotWrapped) {

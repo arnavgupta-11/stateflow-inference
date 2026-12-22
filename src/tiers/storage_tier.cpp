@@ -2,25 +2,26 @@
 #include "stateflow/storage_tier.hpp"
 
 #include <chrono>
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
-#include <mutex>
-#include <span>
-#include <optional>
 #include <ios>
 #include <memory>
+#include <mutex>
+#include <optional>
+#include <span>
 #include <stdexcept>
 #include <system_error>
-#include <vector>
 #include <utility>
+#include <vector>
 
 #if defined(__unix__) || defined(__APPLE__)
 #include <fcntl.h>
-#include <sys/stat.h>
 #include <unistd.h>
+
+#include <sys/stat.h>
 #define STATEFLOW_POSIX 1
 #endif
 
@@ -194,12 +195,13 @@ void InMemoryTier::clear() {
 
 // ---------------- LocalDiskTier ----------------
 
-LocalDiskTier::LocalDiskTier(TierConfig cfg) : StorageTier([&] {
-    cfg.id = TierId::Disk;
-    if (cfg.kind.empty()) cfg.kind = "filesystem";
-    if (cfg.path.empty()) throw std::invalid_argument("LocalDiskTier requires a path");
-    return std::move(cfg);
-}()) {
+LocalDiskTier::LocalDiskTier(TierConfig cfg)
+    : StorageTier([&] {
+          cfg.id = TierId::Disk;
+          if (cfg.kind.empty()) cfg.kind = "filesystem";
+          if (cfg.path.empty()) throw std::invalid_argument("LocalDiskTier requires a path");
+          return std::move(cfg);
+      }()) {
     std::filesystem::create_directories(cfg_.path);
 #ifdef STATEFLOW_POSIX
     ::chmod(cfg_.path.c_str(), 0700);  // payloads are derived from prompts: owner-only

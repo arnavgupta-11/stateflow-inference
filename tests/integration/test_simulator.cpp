@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-#include <cstddef>
-#include <cstdint>
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <cstdint>
 #include <fstream>
 #include <string>
 
@@ -92,7 +92,8 @@ TEST(Simulator, MultiTurnReusesConversationHistory) {
     auto nores = cfg_json(d.path.string(), "multi_turn", 240);
     json::set_path(nores, "cache.cache_responses", "false");
     auto r2 = run(nores);
-    EXPECT_LT(r2.results.find("cache")->get_double("token_hit_rate"), r.results.find("cache")->get_double("token_hit_rate"));
+    EXPECT_LT(r2.results.find("cache")->get_double("token_hit_rate"),
+              r.results.find("cache")->get_double("token_hit_rate"));
 }
 
 TEST(Simulator, WorkerFailureRedispatchesAndRecovers) {
@@ -116,7 +117,8 @@ TEST(Simulator, WorkerFailureRedispatchesAndRecovers) {
 TEST(Simulator, AllWorkersDeadRejectsRemainingRequests) {
     TempDir d;
     auto v = cfg_json(d.path.string(), "shared_prefix", 100);
-    v.set("faults", json::parse(R"({"worker_failures": [{"worker": "w0", "at_us": 100000}, {"worker": "w1", "at_us": 100000},
+    v.set("faults",
+          json::parse(R"({"worker_failures": [{"worker": "w0", "at_us": 100000}, {"worker": "w1", "at_us": 100000},
                                                           {"worker": "w2", "at_us": 100000}, {"worker": "w3", "at_us": 100000}]})"));
     auto r = run(v);
     EXPECT_GT(r.results.find("modeled")->get_int("rejected"), 80);

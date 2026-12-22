@@ -3,15 +3,15 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <optional>
 #include <cstdint>
 #include <exception>
+#include <optional>
 #include <set>
 #include <sstream>
-#include <string>
-#include <vector>
 #include <stdexcept>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "stateflow/trace.hpp"
 
@@ -87,15 +87,18 @@ SimulationConfig SimulationConfig::from_json(const json::Value& v) {
             WorkerSpec s;
             s.name = w.get_string("id", "worker-" + std::to_string(c.workers.size() + 1));
             auto role = role_from_string(w.get_string("role", "unified"));
-            if (!role) errs.push_back("worker " + s.name + ": unknown role '" + w.get_string("role") + "'");
-            else s.role = *role;
+            if (!role)
+                errs.push_back("worker " + s.name + ": unknown role '" + w.get_string("role") + "'");
+            else
+                s.role = *role;
             s.queue_capacity = static_cast<std::size_t>(w.get_int("queue_capacity", 64));
             if (s.queue_capacity == 0) errs.push_back("worker " + s.name + ": queue_capacity must be > 0");
             if (!names.insert(s.name).second) errs.push_back("duplicate worker id: " + s.name);
             c.workers.push_back(std::move(s));
         }
     } else if (const auto* n = v.find("worker_count")) {
-        for (int64_t i = 0; i < n->as_int(); ++i) c.workers.push_back({"worker-" + std::to_string(i + 1), WorkerRole::Unified, 64});
+        for (int64_t i = 0; i < n->as_int(); ++i)
+            c.workers.push_back({"worker-" + std::to_string(i + 1), WorkerRole::Unified, 64});
     }
     if (c.workers.empty()) errs.emplace_back("at least one worker is required");
     bool has_prefill = false, has_decode = false, has_unified = false;
@@ -119,14 +122,19 @@ SimulationConfig SimulationConfig::from_json(const json::Value& v) {
                 continue;
             }
             tc.id = *id;
-            if (tc.kind.empty()) tc.kind = tc.id == TierId::HBM ? "simulated" : tc.id == TierId::Host ? "memory"
-                                                    : tc.id == TierId::Disk ? "filesystem" : "remote_simulated";
+            if (tc.kind.empty())
+                tc.kind = tc.id == TierId::HBM    ? "simulated"
+                          : tc.id == TierId::Host ? "memory"
+                          : tc.id == TierId::Disk ? "filesystem"
+                                                  : "remote_simulated";
             tc.capacity_bytes = static_cast<uint64_t>(t.get_int("capacity_bytes", 0));
-            if (tc.capacity_bytes == 0) errs.push_back(std::string("memory tier ") + to_string(tc.id) + ": capacity_bytes must be > 0");
+            if (tc.capacity_bytes == 0)
+                errs.push_back(std::string("memory tier ") + to_string(tc.id) + ": capacity_bytes must be > 0");
             tc.cost = default_cost(tc.id);
             tc.cost.latency_us = t.get_double("latency_us", tc.cost.latency_us);
             tc.cost.bandwidth_bytes_per_s = t.get_double("bandwidth_bytes_per_second", tc.cost.bandwidth_bytes_per_s);
-            if (tc.cost.bandwidth_bytes_per_s <= 0) errs.push_back(std::string("memory tier ") + to_string(tc.id) + ": bandwidth must be > 0");
+            if (tc.cost.bandwidth_bytes_per_s <= 0)
+                errs.push_back(std::string("memory tier ") + to_string(tc.id) + ": bandwidth must be > 0");
             tc.path = t.get_string("path", "");
             tc.fsync = t.get_bool("fsync", false);
             if (!seen.insert(tc.id).second) errs.push_back(std::string("duplicate memory tier: ") + to_string(tc.id));
@@ -147,8 +155,10 @@ SimulationConfig SimulationConfig::from_json(const json::Value& v) {
 
     if (const auto* e = v.find("eviction")) {
         auto k = eviction_policy_from_string(e->get_string("policy", "lru"));
-        if (!k) errs.push_back("eviction.policy: unknown policy '" + e->get_string("policy") + "'");
-        else c.eviction = *k;
+        if (!k)
+            errs.push_back("eviction.policy: unknown policy '" + e->get_string("policy") + "'");
+        else
+            c.eviction = *k;
         c.eviction_params.ttl_us = e->get_int("ttl_us", 0);
         c.eviction_params.half_life_us = e->get_double("half_life_us", c.eviction_params.half_life_us);
         if (c.eviction == EvictionPolicyKind::TTL && c.eviction_params.ttl_us <= 0)
@@ -160,7 +170,8 @@ SimulationConfig SimulationConfig::from_json(const json::Value& v) {
         c.cache_responses = cc->get_bool("cache_responses", c.cache_responses);
         c.verify_checksums = cc->get_bool("verify_checksums", c.verify_checksums);
         c.allow_offload = cc->get_bool("allow_offload", c.allow_offload);
-        c.materialize_bytes = static_cast<uint64_t>(cc->get_int("materialize_bytes", static_cast<int64_t>(c.materialize_bytes)));
+        c.materialize_bytes =
+            static_cast<uint64_t>(cc->get_int("materialize_bytes", static_cast<int64_t>(c.materialize_bytes)));
         c.data_dir = cc->get_string("data_dir", c.data_dir);
         c.keep_data = cc->get_bool("keep_data", c.keep_data);
     }
@@ -214,9 +225,13 @@ std::vector<std::string> validate_config(const json::Value& v) {
 }
 
 std::vector<std::string> known_presets() {
-    return {"no_cache", "round_robin", "least_queued", "local_only", "prefix",  "prefix_affinity",
-            "affinity", "adaptive",    "adaptive_no_p2p", "p2p",     "never_restore", "always_restore", "hbm_only", "tiered",
-            "lru",      "fifo",        "lfu",          "ttl",        "cost_aware", "prefix_aware"};
+    return {"no_cache",   "round_robin",   "least_queued",
+            "local_only", "prefix",        "prefix_affinity",
+            "affinity",   "adaptive",      "adaptive_no_p2p",
+            "p2p",        "never_restore", "always_restore",
+            "hbm_only",   "tiered",        "lru",
+            "fifo",       "lfu",           "ttl",
+            "cost_aware", "prefix_aware"};
 }
 
 json::Value apply_preset(const json::Value& config, const std::string& preset) {

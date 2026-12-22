@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/event.hpp"
 
-#include <sstream>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
-#include <optional>
-#include <mutex>
-#include <memory>
 #include <ios>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -25,13 +25,23 @@ namespace stateflow {
 
 namespace {
 constexpr std::array<const char*, 11> kEventNames = {
-    "BLOCK_CREATED",          "BLOCK_STORED",          "BLOCK_PROMOTED",       "BLOCK_DEMOTED",
-    "BLOCK_REMOVED",          "BLOCK_TRANSFER_STARTED", "BLOCK_TRANSFER_COMPLETED", "BLOCK_TRANSFER_FAILED",
-    "WORKER_REGISTERED",      "WORKER_REMOVED",         "CACHE_RESET",
+    "BLOCK_CREATED",
+    "BLOCK_STORED",
+    "BLOCK_PROMOTED",
+    "BLOCK_DEMOTED",
+    "BLOCK_REMOVED",
+    "BLOCK_TRANSFER_STARTED",
+    "BLOCK_TRANSFER_COMPLETED",
+    "BLOCK_TRANSFER_FAILED",
+    "WORKER_REGISTERED",
+    "WORKER_REMOVED",
+    "CACHE_RESET",
 };
 }
 
-const char* to_string(EventType t) { return kEventNames[static_cast<std::size_t>(t)]; }
+const char* to_string(EventType t) {
+    return kEventNames[static_cast<std::size_t>(t)];
+}
 
 std::optional<EventType> event_type_from_string(const std::string& s) {
     for (std::size_t i = 0; i < kEventNames.size(); ++i)
