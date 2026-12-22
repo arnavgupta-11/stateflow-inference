@@ -34,7 +34,7 @@ jobs:
             cxx: clang++
             tests: -R "stateflow_(unit|concurrency)_tests"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: sudo apt-get update && sudo apt-get install -y ninja-build libsqlite3-dev
       - name: Configure
         env:
