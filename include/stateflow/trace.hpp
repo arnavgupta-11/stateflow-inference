@@ -2,7 +2,10 @@
 // Workload traces (JSON lines) and the built-in deterministic workload generator.
 #pragma once
 
+#include <optional>
+#include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "stateflow/json.hpp"

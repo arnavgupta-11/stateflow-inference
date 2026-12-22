@@ -2,6 +2,12 @@
 #include "stateflow/block.hpp"
 
 #include <algorithm>
+#include <string>
+#include <span>
+#include <cstdint>
+#include <vector>
+#include <functional>
+#include <cstddef>
 
 #include "stateflow/hash.hpp"
 

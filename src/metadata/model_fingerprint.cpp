@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/model_fingerprint.hpp"
 
+#include <cstdint>
 #include <cstring>
+#include <optional>
+#include <string_view>
+#include <vector>
+#include <string>
+#include <stdexcept>
 
 #include "stateflow/hash.hpp"
 

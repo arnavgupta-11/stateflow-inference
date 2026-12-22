@@ -3,7 +3,14 @@
 // the same trace on every platform and standard library.
 #include <algorithm>
 #include <cmath>
+#include <optional>
+#include <cstdint>
+#include <cstddef>
 #include <stdexcept>
+#include <string_view>
+#include <vector>
+#include <string>
+#include <utility>
 
 #include "stateflow/hash.hpp"
 #include "stateflow/trace.hpp"

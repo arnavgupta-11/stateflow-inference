@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // stateflow command-line interface.
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
+#include <exception>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "stateflow/cache_index.hpp"

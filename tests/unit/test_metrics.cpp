@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 #include <gtest/gtest.h>
+#include <vector>
+#include <string>
 
 #include "stateflow/metrics.hpp"
 #include "stateflow/report.hpp"

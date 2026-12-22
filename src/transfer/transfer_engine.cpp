@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/transfer_engine.hpp"
+#include <cstddef>
+#include <mutex>
+#include <optional>
+#include <cstdint>
+#include <utility>
+#include <chrono>
+#include <algorithm>
+#include <vector>
 
 namespace stateflow {
 

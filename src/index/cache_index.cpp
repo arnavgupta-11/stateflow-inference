@@ -2,7 +2,14 @@
 #include "stateflow/cache_index.hpp"
 
 #include <algorithm>
+#include <mutex>
+#include <span>
+#include <cstdint>
+#include <unordered_map>
+#include <cstddef>
 #include <unordered_set>
+#include <vector>
+#include <utility>
 
 namespace stateflow {
 

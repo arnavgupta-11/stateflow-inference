@@ -2,14 +2,16 @@
 // Minimal JSON value, parser and serializer (no external dependency).
 #pragma once
 
-#include <cstdint>
 #include <map>
-#include <memory>
 #include <optional>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <variant>
 #include <vector>
 

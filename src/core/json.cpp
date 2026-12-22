@@ -3,10 +3,18 @@
 
 #include <cerrno>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <memory>
+#include <ios>
 #include <sstream>
+#include <variant>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace stateflow::json {
 

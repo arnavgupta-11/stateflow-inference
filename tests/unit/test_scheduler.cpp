@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <cstdint>
+#include <cstddef>
+#include <algorithm>
 #include <gtest/gtest.h>
+#include <vector>
 
 #include "stateflow/scheduler.hpp"
 
