@@ -6,6 +6,7 @@
 // wall-clock / byte counts observed while running). They are never mixed.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>

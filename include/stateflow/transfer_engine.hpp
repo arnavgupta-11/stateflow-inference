@@ -5,16 +5,18 @@
 // cancelled safely (running tasks always complete their protocol).
 #pragma once
 
+#include <deque>
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <functional>
 #include <map>
 #include <mutex>
 #include <optional>
 #include <thread>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "stateflow/cache_manager.hpp"

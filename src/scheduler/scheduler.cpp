@@ -2,7 +2,15 @@
 #include "stateflow/scheduler.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <optional>
+#include <string_view>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+#include <memory>
 
 namespace stateflow {
 

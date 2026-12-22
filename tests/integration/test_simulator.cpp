@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <cstddef>
+#include <cstdint>
 #include <gtest/gtest.h>
 
 #include <fstream>
+#include <string>
 
 #include "stateflow/event.hpp"
 #include "stateflow/simulator.hpp"

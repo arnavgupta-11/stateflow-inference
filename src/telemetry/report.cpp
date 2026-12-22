@@ -2,7 +2,9 @@
 #include "stateflow/report.hpp"
 
 #include <cstdio>
+#include <initializer_list>
 #include <sstream>
+#include <string>
 
 namespace stateflow {
 

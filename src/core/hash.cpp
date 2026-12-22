@@ -4,7 +4,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
+#include <cstddef>
 #include <cstring>
+#include <string_view>
+#include <span>
+#include <vector>
 
 namespace stateflow {
 

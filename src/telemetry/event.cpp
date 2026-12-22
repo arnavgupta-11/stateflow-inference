@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/event.hpp"
 
-#include <array>
-#include <fstream>
 #include <sstream>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <fstream>
+#include <optional>
+#include <mutex>
+#include <memory>
+#include <ios>
 #include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "stateflow/json.hpp"
 

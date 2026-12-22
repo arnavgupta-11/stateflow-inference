@@ -2,6 +2,11 @@
 #include "stateflow/cost_model.hpp"
 
 #include <limits>
+#include <cstdint>
+#include <cstddef>
+#include <algorithm>
+#include <vector>
+#include <optional>
 
 namespace stateflow {
 

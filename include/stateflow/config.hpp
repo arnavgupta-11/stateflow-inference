@@ -2,6 +2,8 @@
 // Simulation configuration (JSON) and baseline policy presets.
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <vector>

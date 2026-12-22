@@ -7,6 +7,7 @@
 // its wall-clock cost is reported separately under "measured".
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>

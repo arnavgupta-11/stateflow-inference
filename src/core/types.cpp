@@ -2,7 +2,11 @@
 #include "stateflow/types.hpp"
 
 #include <array>
+#include <cstdint>
 #include <cstdio>
+#include <optional>
+#include <string_view>
+#include <string>
 
 namespace stateflow {
 

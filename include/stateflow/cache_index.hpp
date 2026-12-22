@@ -4,10 +4,11 @@
 // every reuse is re-validated against it before execution.
 #pragma once
 
+#include <string>
+#include <cstddef>
 #include <cstdint>
 #include <mutex>
 #include <span>
-#include <string>
 #include <unordered_map>
 #include <vector>
 

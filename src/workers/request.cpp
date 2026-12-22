@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/request.hpp"
 
+#include <cstdint>
+#include <cstddef>
 #include <stdexcept>
+#include <vector>
+#include <utility>
 
 #include "stateflow/hash.hpp"
 

@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <cstdint>
+#include <cstddef>
 #include <gtest/gtest.h>
+#include <stdexcept>
+#include <vector>
 
 #include "stateflow/block.hpp"
 #include "stateflow/model_fingerprint.hpp"

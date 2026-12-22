@@ -1,20 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "stateflow/simulator.hpp"
 
+#include <random>
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bits/types/struct_rusage.h>
 #include <chrono>
+#include <cstdint>
+#include <cstddef>
+#include <functional>
+#include <ios>
 #include <limits>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <optional>
 #include <queue>
-#include <random>
 #include <stdexcept>
+#include <string>
+#include <system_error>
 #include <unordered_set>
+#include <vector>
+#include <utility>
 
 #if defined(__unix__) || defined(__APPLE__)
 #include <sys/resource.h>

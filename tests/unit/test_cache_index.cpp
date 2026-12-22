@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+#include <cstdint>
 #include <gtest/gtest.h>
+#include <vector>
 
 #include "stateflow/cache_index.hpp"
 #include "test_util.hpp"

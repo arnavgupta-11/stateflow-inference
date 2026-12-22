@@ -2,8 +2,16 @@
 #include "stateflow/config.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <cstdint>
+#include <exception>
 #include <set>
 #include <sstream>
+#include <string>
+#include <vector>
+#include <stdexcept>
+#include <utility>
 
 #include "stateflow/trace.hpp"
 

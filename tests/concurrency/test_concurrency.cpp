@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Concurrency tests (spec section 17). Run these under ThreadSanitizer in CI.
+#include <functional>
+#include <cstdint>
+#include <cstddef>
+#include <chrono>
 #include <gtest/gtest.h>
 
 #include <algorithm>
 #include <atomic>
+#include <mutex>
+#include <memory>
 #include <random>
 #include <thread>
+#include <vector>
 
 #include "stateflow/cache_index.hpp"
 #include "stateflow/transfer_engine.hpp"

@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Integration scenarios 1-8 from the specification (section 17).
+#include <cstdint>
+#include <cstddef>
 #include <gtest/gtest.h>
+#include <string>
+#include <vector>
+#include <memory>
 
 #include "stateflow/cache_index.hpp"
 #include "stateflow/scheduler.hpp"

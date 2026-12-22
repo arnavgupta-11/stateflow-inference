@@ -2,8 +2,13 @@
 #include "stateflow/trace.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <exception>
 #include <fstream>
+#include <ios>
 #include <stdexcept>
+#include <vector>
+#include <string>
 
 namespace stateflow {
 
