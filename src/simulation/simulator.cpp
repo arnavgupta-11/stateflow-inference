@@ -25,8 +25,6 @@
 #include <utility>
 #include <vector>
 
-#include <bits/types/struct_rusage.h>
-
 #if defined(__unix__) || defined(__APPLE__)
 #include <unistd.h>
 
